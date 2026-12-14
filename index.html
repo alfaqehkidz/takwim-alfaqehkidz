@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalendar Tahunan AlFaqeh Kidz 2026 & 2027</title>
+    <!-- Muat turun Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Muat turun Google Fonts (Fredoka untuk gaya ceria tadika & Inter untuk keterbacaan) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Muat turun FontAwesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .font-brand {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Nisbah kertas A4 Landskap seragam pada skrin besar & fleksibel di mudah alih */
+        .a4-sheet {
+            min-height: 540px;
+            display: flex;
+            flex-direction: column;
+        }
+        @media (min-width: 768px) {
+            .a4-sheet {
+                aspect-ratio: 297 / 210;
+            }
+        }
+        /* Gaya khusus untuk cetakan (Print to PDF / A4 Landscape) */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #calendarContainer {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                gap: 0 !important;
+            }
+            .print-page-break {
+                page-break-after: always;
+                break-after: page;
+                box-shadow: none !important;
+                border: 1.5px solid #cbd5e1 !important;
+                border-radius: 12px !important;
+                margin: 0 !important;
+                width: 100% !important;
+                height: 194mm !important;
+                aspect-ratio: auto !important;
+                overflow: hidden !important;
+            }
+            .print-page-break:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+        }
+        /* Animasi halus untuk modal dan kad */
+        .fade-in {
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Bar Kawalan Atas (Tidak dicetak) -->
+    <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Tajuk Aplikasi -->
+            <div class="flex items-center gap-3">
+                <div>
+                    <h1 class="font-brand font-bold text-lg sm:text-xl text-slate-800 leading-tight">ALFAQEH KIDZ <span id="headerYearBadge" class="text-[#80182d]">2027</span></h1>
+                    <p class="text-xs text-slate-500 font-medium">Perancang Kalendar Tahunan & Takwim Tadika</p>
+                </div>
+            </div>
+
+            <!-- Kawalan Navigasi & Tindakan -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Pemilih Tahun: 2026 (PDF Asal) vs 2027 (Kosong) -->
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                    <button id="btnYear2026" onclick="setActiveYear(2026)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900">
+                        2026 (PDF)
+                    </button>
+                    <button id="btnYear2027" onclick="setActiveYear(2027)" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-[#80182d] shadow-sm">
+                        2027 (Kosong)
+                    </button>
+                </div>
+
+                <!-- Mod Paparan: Semua 12 Bulan vs Satu Bulan -->
+                <div class="bg-slate-100 p-1 rounded-xl flex items-center border border-slate-200">
+                    <button id="btnViewAll" onclick="setViewMode('all')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#80182d] shadow-sm">
+                        <i class="fa-solid fa-layer-group mr-1"></i> Semua (12 Bulan)
+                    </button>
+                    <button id="btnViewSingle" onclick="setViewMode('single')" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                        <i class="fa-regular fa-calendar mr-1"></i> Bulanan
+                    </button>
+                </div>
+
+                <!-- Butang Cetak / Simpan PDF -->
+                <button onclick="window.print()" class="bg-[#80182d] hover:bg-[#611021] text-white px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Cetak / PDF</span>
+                </button>
+
+                <!-- Butang Sambungan Google Sheets -->
+                <button id="btnGoogleSheet" onclick="openGoogleSheetModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all flex items-center gap-2">
+                    <i class="fa-solid fa-table"></i>
+                    <span id="gsButtonLabel">Google Sheet</span>
+                    <span id="gsStatusDot" class="w-2 h-2 rounded-full bg-amber-300"></span>
+                </button>
+
+                <!-- Butang Reset Data -->
+                <button onclick="openResetModal()" title="Set semula data tahun semasa" class="bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Pilihan Bulan (Navigasi pantas atau Mod Bulanan) -->
+        <div id="monthNavBar" class="bg-slate-50 border-t border-slate-200/80 px-4 py-2 overflow-x-auto">
+            <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+                <button onclick="changeMonth(-1)" class="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shrink-0">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div id="monthPills" class="flex items-center gap-1.5 overflow-x-auto py-0.5">
+                    <!-- Pil bulan dijana oleh JS -->
+                </div>
+                <button onclick="changeMonth(1)" class="p-2 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold shrink-0">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Petunjuk Warna / Legenda (Tidak dicetak) -->
+    <div class="no-print max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4">
+        <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="font-bold text-slate-500 uppercase tracking-wider">Petunjuk Acara:</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span> Cuti Umum / Cuti Sekolah
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Program Islamik / Selawat
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> Aktiviti Cawangan (DK, KM, VP, U19, BRP, SB)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span> Open Day / Trial / Gotong Royong
+                </span>
+            </div>
+            <div class="text-slate-500 italic">
+                <i class="fa-solid fa-hand-pointer mr-1 text-[#80182d]"></i> Klik mana-mana tarikh atau kotak <strong>Noted</strong> untuk tambah/ubah teks.
+            </div>
+        </div>
+    </div>
+
+    <!-- Bekas Utama Kalendar -->
+    <main id="calendarContainer" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-8">
+        <!-- Helaian Kalendar akan dijana di sini oleh JavaScript -->
+    </main>
+
+    <!-- Modal Sunting Acara Tarikh -->
+    <div id="eventModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <span id="modalMonthBadge" class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#80182d]">JANUARY 2027</span>
+                    <h3 id="modalDateTitle" class="font-brand text-xl font-bold text-slate-800 mt-1">1 Januari 2027 (Jumaat)</h3>
+                </div>
+                <button onclick="closeModal('eventModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Senarai acara sedia ada pada tarikh ini -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Senarai Acara / Catatan:</label>
+                <div id="modalEventList" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    <!-- Item acara dijana JS -->
+                </div>
+            </div>
+
+            <!-- Borang Tambah Acara Baru -->
+            <form id="addEventForm" onsubmit="handleAddEvent(event)" class="border-t border-slate-100 pt-4 space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tambah Acara Baru</label>
+                    <input type="text" id="eventTextInput" required placeholder="Cth: Gotong royong DK / Cuti Umum..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#80182d] text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kategori Warna</label>
+                    <select id="eventTypeInput" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#80182d] text-sm bg-white">
+                        <option value="branch">Aktiviti Tadika / Cawangan (Kuning/Oren)</option>
+                        <option value="holiday">Cuti Umum / Cuti Sekolah (Merah)</option>
+                        <option value="islamic">Program Islamik / Selawat (Hijau)</option>
+                        <option value="openday">Open Day / Trial / Gotong Royong (Biru)</option>
+                    </select>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('eventModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#80182d] hover:bg-[#611021] text-white shadow-sm">
+                        <i class="fa-solid fa-plus mr-1"></i> Tambah
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Sunting Kotak NOTED -->
+    <div id="notedModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#80182d]">RUANGAN NOTED</span>
+                    <h3 id="notedModalTitle" class="font-brand text-xl font-bold text-slate-800 mt-1">Noted - Januari 2027</h3>
+                </div>
+                <button onclick="closeModal('notedModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveNoted(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Catatan Khas Bulan Ini (Setiap baris akan dipaparkan dalam kotak Noted):</label>
+                    <textarea id="notedTextarea" rows="4" placeholder="Masukkan nota penting bulan ini..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#80182d] text-sm"></textarea>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('notedModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#80182d] hover:bg-[#611021] text-white shadow-sm">Simpan Nota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Sunting TEMA BULANAN -->
+    <div id="themeModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#fdf2f4] text-[#80182d]">TEMA BULANAN</span>
+                    <h3 id="themeModalTitle" class="font-brand text-xl font-bold text-slate-800 mt-1">Ubah Tema - Januari 2027</h3>
+                </div>
+                <button onclick="closeModal('themeModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveTheme(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tema Bulan Ini:</label>
+                    <input type="text" id="themeInput" required placeholder="Cth: KECERIAAN, KEBERKATAN, KEMERDEKAAN..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#80182d] text-sm uppercase font-semibold">
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('themeModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-[#80182d] hover:bg-[#611021] text-white shadow-sm">Simpan Tema</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Pengesahan Reset -->
+    <div id="resetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 fade-in text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="resetModalTitle" class="font-brand text-lg font-bold text-slate-800">Set Semula Kalendar 2027?</h3>
+            <p id="resetModalDesc" class="text-xs text-slate-500 mt-1 mb-5">Semua suntingan manual anda bagi tahun ini akan dipadam dan dikembalikan kepada keadaan asal.</p>
+            <div class="flex justify-center gap-2">
+                <button onclick="closeModal('resetModal')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200">Batal</button>
+                <button onclick="confirmResetData()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">Ya, Set Semula</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Integrasi Google Sheets -->
+    <div id="googleSheetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-100 fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-file-excel"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">CLOUD SYNC</span>
+                        <h3 class="font-brand text-lg font-bold text-slate-800">Sambung ke Google Sheet</h3>
+                    </div>
+                </div>
+                <button onclick="closeModal('googleSheetModal')" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form URL Web App Google Apps Script -->
+            <form onsubmit="handleSaveGoogleSheetUrl(event)" class="space-y-3 mb-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Google Apps Script Web App URL:</label>
+                    <input type="url" id="gsUrlInput" placeholder="https://script.google.com/macros/s/XXXX/exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-xs font-mono">
+                    <p id="gsConnectionStatusText" class="text-[11px] text-slate-500 mt-1">Status: Belum disambungkan (Data disimpan dalam pelayar sahaja).</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div class="flex flex-wrap gap-2">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                            <i class="fa-solid fa-link mr-1"></i> Simpan & Sambung
+                        </button>
+                        <button type="button" onclick="syncFromGoogleSheet(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200">
+                            <i class="fa-solid fa-cloud-arrow-down mr-1"></i> Tarik Dari Sheet
+                        </button>
+                        <button type="button" onclick="syncToGoogleSheet(true)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1"></i> Hantar Ke Sheet
+                        </button>
+                    </div>
+                    <button type="button" onclick="disconnectGoogleSheet()" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">
+                        Putuskan
+                    </button>
+                </div>
+            </form>
+
+            <!-- Panduan & Kod Google Apps Script -->
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-code mr-1 text-emerald-600"></i> Langkah Setup (1 Minit Sahaja):</span>
+                    <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shadow-sm">
+                        <i class="fa-regular fa-copy mr-1"></i> Salin Kod Script
+                    </button>
+                </div>
+                <ol class="text-[11px] text-slate-600 list-decimal list-inside space-y-1">
+                    <li>Buka <strong>Google Sheet</strong> baharu &rarr; klik menu <strong>Extensions &gt; Apps Script</strong>.</li>
+                    <li>Padam kod sedia ada, tampal kod di bawah &amp; klik ikon <strong>Save</strong>.</li>
+                    <li>Klik <strong>Deploy &gt; New deployment &gt; Web app</strong>.</li>
+                    <li>Set <em>Execute as:</em> <strong>Me</strong> &amp; <em>Who has access:</em> <strong>Anyone</strong> &rarr; klik <strong>Deploy</strong>.</li>
+                    <li>Salin <strong>Web app URL</strong> dan tampal di ruangan atas.</li>
+                </ol>
+                <textarea id="appsScriptCodeBox" readonly rows="6" class="w-full p-2.5 rounded-lg bg-slate-900 text-emerald-300 font-mono text-[10px] leading-relaxed focus:outline-none">function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var year = (e && e.parameter && e.parameter.year) ? e.parameter.year : '2027';
+  var sheet = getOrCreateSheet(ss, 'Kalendar_' + year);
+  var raw = sheet.getRange('A2').getValue();
+  var payload = raw ? JSON.parse(raw) : { events: {}, noted: {}, themes: {} };
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', data: payload }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var body = JSON.parse(e.postData.contents);
+  var year = body.year || '2027';
+  var sheet = getOrCreateSheet(ss, 'Kalendar_' + year);
+  sheet.getRange('A2').setValue(JSON.stringify({
+    events: body.events || {},
+    noted: body.noted || {},
+    themes: body.themes || {}
+  }));
+  // Kemas kini jadual bacaan mudah di tab Jadual_Ringkas
+  writeReadableTable(ss, year, body.events || {});
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheet(ss, name) {
+  var s = ss.getSheetByName(name);
+  if (!s) {
+    s = ss.insertSheet(name);
+    s.getRange('A1').setValue('JSON_BACKUP_DATA (JANGAN PADAM)');
+  }
+  return s;
+}
+
+function writeReadableTable(ss, year, events) {
+  var tabName = 'Senarai_Acara_' + year;
+  var s = ss.getSheetByName(tabName) || ss.insertSheet(tabName);
+  s.clear();
+  s.appendRow(['Tarikh', 'Acara / Program', 'Kategori']);
+  Object.keys(events).sort().forEach(function(dateKey) {
+    events[dateKey].forEach(function(ev) {
+      s.appendRow([dateKey, ev.text, ev.type]);
+    });
+  });
+}</textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifikasi Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-[#4a0d1b] text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        <i class="fa-solid fa-circle-check text-rose-300"></i>
+        <span id="toastMsg">Perubahan disimpan!</span>
+    </div>
+
+    <script>
+        /**
+         * DATA ASAS KALENDAR 2026 (SEBIJI PDF ASAL) & 2027 (KOSONG UNTUK DIISI)
+         */
+        let currentYear = 2027; // Lalai terus buka 2027 (kosong), boleh tukar ke 2026 (PDF)
+        const DAYS_HEADER = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+        const DAYS_MALAY = ['Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu', 'Ahad'];
+
+        const DEFAULT_MONTHS_CONFIG = [
+            {
+                index: 0,
+                name: 'JANUARY',
+                malayName: 'Januari',
+                theme: 'KECERIAAN',
+                accentBg: 'bg-[#80182d]',
+                accentLight: 'bg-[#fdf2f4]',
+                accentText: 'text-[#80182d]',
+                borderAccent: 'border-[#9e223b]',
+                headerGradient: 'from-[#5c0f20] via-[#80182d] to-[#9e223b]',
+                noted2026: ''
+            },
+            {
+                index: 1,
+                name: 'FEBRUARY',
+                malayName: 'Februari',
+                theme: 'KEBERKATAN',
+                accentBg: 'bg-[#701428]',
+                accentLight: 'bg-[#fcf0f3]',
+                accentText: 'text-[#701428]',
+                borderAccent: 'border-[#8f1d35]',
+                headerGradient: 'from-[#4d0b1a] via-[#701428] to-[#8f1d35]',
+                noted2026: ''
+            },
+            {
+                index: 2,
+                name: 'MARCH',
+                malayName: 'Mac',
+                theme: 'KEBERKATAN',
+                accentBg: 'bg-[#8a1b32]',
+                accentLight: 'bg-[#fdf2f5]',
+                accentText: 'text-[#8a1b32]',
+                borderAccent: 'border-[#a62640]',
+                headerGradient: 'from-[#631123] via-[#8a1b32] to-[#a62640]',
+                noted2026: ''
+            },
+            {
+                index: 3,
+                name: 'APRIL',
+                malayName: 'April',
+                theme: 'SAINS & EKSPERIMENT',
+                accentBg: 'bg-[#78162b]',
+                accentLight: 'bg-[#fdf1f4]',
+                accentText: 'text-[#78162b]',
+                borderAccent: 'border-[#961f38]',
+                headerGradient: 'from-[#540d1d] via-[#78162b] to-[#961f38]',
+                noted2026: ''
+            },
+            {
+                index: 4,
+                name: 'MAY',
+                malayName: 'Mei',
+                theme: 'PENGORBAN',
+                accentBg: 'bg-[#80182d]',
+                accentLight: 'bg-[#fdf2f4]',
+                accentText: 'text-[#80182d]',
+                borderAccent: 'border-[#a3243e]',
+                headerGradient: 'from-[#5e0f21] via-[#80182d] to-[#a3243e]',
+                noted2026: ''
+            },
+            {
+                index: 5,
+                name: 'JUNE',
+                malayName: 'Jun',
+                theme: 'HIJRAH',
+                accentBg: 'bg-[#6b1326]',
+                accentLight: 'bg-[#fbf0f2]',
+                accentText: 'text-[#6b1326]',
+                borderAccent: 'border-[#8a1b32]',
+                headerGradient: 'from-[#4a0a18] via-[#6b1326] to-[#8a1b32]',
+                noted2026: ''
+            },
+            {
+                index: 6,
+                name: 'JULY',
+                malayName: 'Julai',
+                theme: 'BAKAT',
+                accentBg: 'bg-[#911d35]',
+                accentLight: 'bg-[#fef2f5]',
+                accentText: 'text-[#911d35]',
+                borderAccent: 'border-[#ad2944]',
+                headerGradient: 'from-[#691225] via-[#911d35] to-[#ad2944]',
+                noted2026: ''
+            },
+            {
+                index: 7,
+                name: 'AUGUST',
+                malayName: 'Ogos',
+                theme: 'MAULUD NABI',
+                accentBg: 'bg-[#7a162c]',
+                accentLight: 'bg-[#fdf1f4]',
+                accentText: 'text-[#7a162c]',
+                borderAccent: 'border-[#99203a]',
+                headerGradient: 'from-[#570e1e] via-[#7a162c] to-[#99203a]',
+                noted2026: ''
+            },
+            {
+                index: 8,
+                name: 'SEPTEMBER',
+                malayName: 'September',
+                theme: 'KEMERDEKAN',
+                accentBg: 'bg-[#851930]',
+                accentLight: 'bg-[#fdf2f4]',
+                accentText: 'text-[#851930]',
+                borderAccent: 'border-[#a3243e]',
+                headerGradient: 'from-[#611022] via-[#851930] to-[#a3243e]',
+                noted2026: ''
+            },
+            {
+                index: 9,
+                name: 'OCTOBER',
+                malayName: 'Oktober',
+                theme: 'BIJAK MATEMATIK',
+                accentBg: 'bg-[#731529]',
+                accentLight: 'bg-[#fcf0f3]',
+                accentText: 'text-[#731529]',
+                borderAccent: 'border-[#911d35]',
+                headerGradient: 'from-[#4f0c1b] via-[#731529] to-[#911d35]',
+                noted2026: ''
+            },
+            {
+                index: 10,
+                name: 'NOVEMBER',
+                malayName: 'November',
+                theme: 'PENGHARGAAN',
+                accentBg: 'bg-[#8c1c33]',
+                accentLight: 'bg-[#fef2f5]',
+                accentText: 'text-[#8c1c33]',
+                borderAccent: 'border-[#a82742]',
+                headerGradient: 'from-[#661224] via-[#8c1c33] to-[#a82742]',
+                noted2026: ''
+            },
+            {
+                index: 11,
+                name: 'DISEMBER',
+                malayName: 'Disember',
+                theme: 'HOLIDAY',
+                accentBg: 'bg-[#691225]',
+                accentLight: 'bg-[#fbf0f2]',
+                accentText: 'text-[#691225]',
+                borderAccent: 'border-[#881a31]',
+                headerGradient: 'from-[#470917] via-[#691225] to-[#881a31]',
+                noted2026: '2/1: Gotong Royong DK & Open Day DK\n3/1: Gotong Royong KM, VP, U19, BRP & Open Day SB'
+            }
+        ];
+
+        // Data lengkap tahun 2026 sebiji seperti dalam PDF asal anda
+        const DEFAULT_EVENTS_2026 = {
+            // JANUARI 2026 (1 Jan = Khamis)
+            "2026-01-01": [{ text: "Cuti Tahun Baru", type: "holiday" }],
+            "2026-01-02": [{ text: "Intake Januari (Tadika Transit)", type: "branch" }],
+            "2026-01-09": [{ text: "Orientasi DK+KM", type: "branch" }],
+            "2026-01-12": [{ text: "Start sekolah / Tadika cuti DK+KM", type: "branch" }],
+            "2026-01-17": [{ text: "Isra' Mikraj", type: "islamic" }],
+            "2026-01-23": [{ text: "Majlis selawat - Bercerita (Isra' Mikraj)", type: "islamic" }],
+            "2026-01-24": [{ text: "Gotong royong DK", type: "openday" }],
+
+            // FEBRUARI 2026 (1 Feb = Ahad)
+            "2026-02-01": [{ text: "Hari Wilayah / Thaipusam", type: "holiday" }],
+            "2026-02-02": [{ text: "Cuti Hari Wilayah & Thaipusam", type: "holiday" }],
+            "2026-02-13": [{ text: "Pre-Ramadhan", type: "islamic" }],
+            "2026-02-15": [{ text: "Training Guru", type: "branch" }],
+            "2026-02-16": [{ text: "Tadika Cuti 16 - 20 Feb", type: "holiday" }],
+            "2026-02-17": [{ text: "Transit Cuti 17 & 18 Feb / Chinese New Year", type: "holiday" }],
+            "2026-02-18": [{ text: "Chinese New Year", type: "holiday" }],
+            "2026-02-19": [{ text: "Awal Ramadhan", type: "islamic" }],
+            "2026-02-27": [{ text: "Majlis Selawat Ramadhan", type: "islamic" }],
+            "2026-02-28": [{ text: "Buka Puasa & Gotong Royong DK", type: "openday" }],
+
+            // MAC 2026 (1 Mac = Ahad)
+            "2026-03-06": [{ text: "Majlis Selawat Ramadhan", type: "islamic" }],
+            "2026-03-07": [{ text: "Nuzul Quran", type: "islamic" }],
+            "2026-03-13": [{ text: "Majlis Selawat Ramadhan", type: "islamic" }],
+            "2026-03-18": [{ text: "Majlis Selawat Ramadhan", type: "islamic" }],
+            "2026-03-19": [{ text: "Cuti sekolah 19-29", type: "holiday" }],
+            "2026-03-21": [{ text: "Raya", type: "holiday" }],
+            "2026-03-22": [{ text: "Raya", type: "holiday" }],
+            "2026-03-23": [{ text: "Cuti raya 23-25", type: "holiday" }],
+            "2026-03-24": [{ text: "Cuti raya 23-25", type: "holiday" }],
+            "2026-03-25": [{ text: "Cuti raya 23-25", type: "holiday" }],
+            "2026-03-29": [{ text: "Gotong royong SB", type: "openday" }],
+
+            // APRIL 2026 (1 Apr = Rabu)
+            "2026-04-07": [{ text: "Jamuan Raya VP", type: "branch" }],
+            "2026-04-08": [{ text: "Jamuan Raya DK", type: "branch" }],
+            "2026-04-09": [{ text: "Jamuan Raya KM", type: "branch" }],
+            "2026-04-10": [{ text: "Jamuan Raya U19 & BRP", type: "branch" }],
+            "2026-04-15": [{ text: "Eksperiment sains", type: "branch" }],
+            "2026-04-22": [{ text: "Eksperiment sains", type: "branch" }],
+            "2026-04-24": [{ text: "Majlis Selawat", type: "islamic" }],
+            "2026-04-25": [{ text: "Gotong rotong DK U19 BRP", type: "openday" }],
+            "2026-04-26": [{ text: "Gotong rotong KM VP", type: "openday" }],
+            "2026-04-29": [{ text: "Eksperiment sains", type: "branch" }],
+
+            // MEI 2026 (1 Mei = Jumaat)
+            "2026-05-01": [{ text: "Cuti hari pekerja", type: "holiday" }],
+            "2026-05-02": [{ text: "Family Day Pulau Kapas", type: "branch" }],
+            "2026-05-03": [{ text: "Family Day Pulau Kapas", type: "branch" }],
+            "2026-05-11": [{ text: "Hari Ibu (Buat Aktiviti)", type: "branch" }],
+            "2026-05-14": [{ text: "Sambutan Hari guru DK", type: "branch" }],
+            "2026-05-15": [{ text: "Sambutan Hari guru KM VP U19 BRP", type: "branch" }],
+            "2026-05-16": [{ text: "Hari Guru", type: "branch" }],
+            "2026-05-20": [{ text: "Haji cilik DK VP BRP", type: "islamic" }],
+            "2026-05-21": [{ text: "Haji cilik KM U19", type: "islamic" }],
+            "2026-05-23": [{ text: "Cuti Sekolah 23/5 - 7/6", type: "holiday" }],
+            "2026-05-27": [{ text: "Raya Haji", type: "holiday" }],
+            "2026-05-28": [{ text: "Raya Haji", type: "holiday" }],
+            "2026-05-29": [{ text: "Cuti tambahan Raya Haji", type: "holiday" }],
+            "2026-05-31": [{ text: "Wesak", type: "holiday" }],
+
+            // JUN 2026 (1 Jun = Isnin)
+            "2026-06-01": [{ text: "Cuti Agong Birthday", type: "holiday" }],
+            "2026-06-03": [{ text: "Gotong royong DK", type: "openday" }],
+            "2026-06-04": [{ text: "Gotong royong KM VP U19 BRP", type: "openday" }],
+            "2026-06-15": [{ text: "Meeting lawatan (Pengurus)", type: "branch" }],
+            "2026-06-16": [{ text: "Briefing guru (lawatan)", type: "branch" }],
+            "2026-06-17": [{ text: "Cuti Awal Muharam", type: "holiday" }],
+            "2026-06-21": [{ text: "Lawatan", type: "branch" }],
+            "2026-06-26": [{ text: "Majlis Selawat (Hijrah)", type: "islamic" }],
+            "2026-06-27": [{ text: "Hari Perjumpaan Ibubapa DK", type: "branch" }],
+            "2026-06-28": [{ text: "Hari Perjumpaan Ibubapa KM VP U19 BRP", type: "branch" }],
+
+            // JULAI 2026 (1 Jul = Rabu)
+            "2026-07-04": [{ text: "Open Day DK", type: "openday" }],
+            "2026-07-12": [{ text: "Training Guru", type: "branch" }],
+            "2026-07-14": [{ text: "AlFaqeh Got Talent KM", type: "branch" }],
+            "2026-07-15": [{ text: "AlFaqeh Got Talent DKA BRP", type: "branch" }],
+            "2026-07-16": [{ text: "AlFaqeh Got Talent VP", type: "branch" }],
+            "2026-07-17": [{ text: "AlFaqeh Got Talent U19 DKB", type: "branch" }],
+            "2026-07-25": [{ text: "Open Day DK & Gotong Royong DK", type: "openday" }],
+            "2026-07-26": [{ text: "Gotong Royong KM VP U19 BRP", type: "openday" }],
+            "2026-07-28": [{ text: "Trial class", type: "openday" }],
+            "2026-07-29": [{ text: "Trial class", type: "openday" }],
+            "2026-07-30": [{ text: "Trial class", type: "openday" }],
+            "2026-07-31": [{ text: "Majlis Selawat", type: "islamic" }],
+
+            // OGOS 2026 (1 Ogos = Sabtu)
+            "2026-08-08": [{ text: "Open Day DK", type: "openday" }],
+            "2026-08-09": [{ text: "Sukan SB", type: "branch" }],
+            "2026-08-16": [{ text: "Sukan DK", type: "branch" }],
+            "2026-08-22": [{ text: "Open Day DK & Gotong Royong DK", type: "openday" }],
+            "2026-08-23": [{ text: "Open Day SB & Gotong Royong KM VP U19 BRP", type: "openday" }],
+            "2026-08-25": [{ text: "Cuti Maulidur Rasul", type: "holiday" }],
+            "2026-08-27": [{ text: "Trial class", type: "openday" }],
+            "2026-08-28": [{ text: "Trial class & Maulidur Rasul DK", type: "islamic" }],
+            "2026-08-29": [{ text: "Trial class, Majlis Selawat & Cuti Sekolah 29/8 - 6/9", type: "holiday" }],
+            "2026-08-31": [{ text: "Merdeka", type: "holiday" }],
+
+            // SEPTEMBER 2026 (1 Sept = Selasa)
+            "2026-09-01": [{ text: "Cuti Sekolah 29/8 - 6/9", type: "holiday" }],
+            "2026-09-09": [{ text: "Fotografi", type: "branch" }],
+            "2026-09-12": [{ text: "Open Day DK", type: "openday" }],
+            "2026-09-13": [{ text: "Training Guru", type: "branch" }],
+            "2026-09-15": [{ text: "Sambutan Hari Merdeka DKA KM BRP", type: "branch" }],
+            "2026-09-16": [{ text: "Cuti Hari Malaysia", type: "holiday" }],
+            "2026-09-17": [{ text: "Sambutan Hari Merdeka U19", type: "branch" }],
+            "2026-09-18": [{ text: "Sambutan Hari Merdeka VP DKB", type: "branch" }],
+            "2026-09-22": [{ text: "Trial class", type: "openday" }],
+            "2026-09-23": [{ text: "Trial class", type: "openday" }],
+            "2026-09-24": [{ text: "Trial class", type: "openday" }],
+            "2026-09-25": [{ text: "Majlis Selawat", type: "islamic" }],
+            "2026-09-26": [{ text: "Open Day DK & Gotong Royong DK", type: "openday" }],
+            "2026-09-27": [{ text: "Open Day SB & Gotong Royong KM VP U19 BRP", type: "openday" }],
+
+            // OKTOBER 2026 (1 Okt = Khamis)
+            "2026-10-10": [{ text: "Open Day DK", type: "openday" }],
+            "2026-10-13": [{ text: "Hari Keusahawanan VP", type: "branch" }],
+            "2026-10-14": [{ text: "Hari Keusahawanan DK BRP", type: "branch" }],
+            "2026-10-15": [{ text: "Hari Keusahawanan KM", type: "branch" }],
+            "2026-10-16": [{ text: "Hari Keusahawanan U19", type: "branch" }],
+            "2026-10-24": [{ text: "Open Day DK & Gotong Royong DK", type: "openday" }],
+            "2026-10-25": [{ text: "Open Day SB & Gotong Royong KM VP U19 BRP", type: "openday" }],
+            "2026-10-27": [{ text: "Trial class", type: "openday" }],
+            "2026-10-28": [{ text: "Trial class", type: "openday" }],
+            "2026-10-29": [{ text: "Trial class", type: "openday" }],
+            "2026-10-30": [{ text: "Majlis Selawat", type: "islamic" }],
+
+            // NOVEMBER 2026 (1 Nov = Ahad)
+            "2026-11-03": [{ text: "Sambutan hari kanak-kanak KM", type: "branch" }],
+            "2026-11-04": [{ text: "Sambutan hari kanak-kanak DK VP", type: "branch" }],
+            "2026-11-06": [{ text: "Sambutan hari kanak-kanak U19 BRP", type: "branch" }],
+            "2026-11-08": [{ text: "Deepavali", type: "holiday" }],
+            "2026-11-09": [{ text: "Cuti Deepavali", type: "holiday" }],
+            "2026-11-14": [{ text: "Open Day DK", type: "openday" }],
+            "2026-11-20": [{ text: "Majlis Selawat", type: "islamic" }],
+            "2026-11-24": [{ text: "Trial class", type: "openday" }],
+            "2026-11-25": [{ text: "Trial class", type: "openday" }],
+            "2026-11-26": [{ text: "Trial class", type: "openday" }],
+            "2026-11-28": [{ text: "Open Day DK & Gotong Royong DK", type: "openday" }],
+            "2026-11-29": [{ text: "Open Day SB & Gotong Royong KM VP U19 BRP", type: "openday" }],
+
+            // DISEMBER 2026 (1 Dis = Selasa)
+            "2026-12-05": [{ text: "Ihtifal Konvokesyen", type: "branch" }],
+            "2026-12-06": [{ text: "Ihtifal Konvokesyen", type: "branch" }],
+            "2026-12-12": [{ text: "Open Day DK & Cuti Sekolah 12/12 - 1/1", type: "holiday" }],
+            "2026-12-15": [{ text: "KEM CUTI SEKOLAH 15/12 - 17/12", type: "branch" }],
+            "2026-12-16": [{ text: "KEM 1: ENGLISH SUPER VOCAB", type: "branch" }],
+            "2026-12-17": [{ text: "KEM 2: PANTAS BACA", type: "branch" }],
+            "2026-12-19": [{ text: "TRAINING GURU", type: "branch" }],
+            "2026-12-20": [{ text: "TRAINING GURU", type: "branch" }],
+            "2026-12-25": [{ text: "Cuti Krismas", type: "holiday" }]
+        };
+
+        // Pengurusan State Aplikasi mengikut tahun (2026 vs 2027)
+        let eventsData = {};
+        let notedData = {};
+        let themesData = {};
+        let currentMonth = 0; // 0 = Januari
+        let viewMode = 'all'; // Lalai: papar kesemua 12 bulan terus
+        let selectedDateKey = null;
+        let selectedNotedMonth = null;
+        let selectedThemeMonth = null;
+
+        function getStorageKeys(year) {
+            return {
+                events: `alfaqeh_${year}_events_v2`,
+                noted: `alfaqeh_${year}_noted_v2`,
+                themes: `alfaqeh_${year}_themes_v2`
+            };
+        }
+
+        // Muat data dari LocalStorage: 2026 guna data PDF asal, 2027 kosongkan dulu
+        function loadState() {
+            const keys = getStorageKeys(currentYear);
+            try {
+                const savedEvents = localStorage.getItem(keys.events);
+                const savedNoted = localStorage.getItem(keys.noted);
+                const savedThemes = localStorage.getItem(keys.themes);
+                
+                if (savedEvents) {
+                    eventsData = JSON.parse(savedEvents);
+                } else {
+                    eventsData = currentYear === 2026 
+                        ? JSON.parse(JSON.stringify(DEFAULT_EVENTS_2026)) 
+                        : {}; // 2027 dikosongkan dulu
+                }
+                
+                if (savedNoted) {
+                    notedData = JSON.parse(savedNoted);
+                } else {
+                    notedData = {};
+                    DEFAULT_MONTHS_CONFIG.forEach(m => {
+                        notedData[m.index] = currentYear === 2026 ? (m.noted2026 || '') : '';
+                    });
+                }
+
+                if (savedThemes) {
+                    themesData = JSON.parse(savedThemes);
+                } else {
+                    themesData = {};
+                    DEFAULT_MONTHS_CONFIG.forEach(m => {
+                        themesData[m.index] = m.theme;
+                    });
+                }
+            } catch (e) {
+                console.error("Ralat memuatkan data:", e);
+                eventsData = currentYear === 2026 ? JSON.parse(JSON.stringify(DEFAULT_EVENTS_2026)) : {};
+                themesData = {};
+                DEFAULT_MONTHS_CONFIG.forEach(m => { themesData[m.index] = m.theme; });
+            }
+        }
+
+        function saveState() {
+            const keys = getStorageKeys(currentYear);
+            try {
+                localStorage.setItem(keys.events, JSON.stringify(eventsData));
+                localStorage.setItem(keys.noted, JSON.stringify(notedData));
+                localStorage.setItem(keys.themes, JSON.stringify(themesData));
+                if (getGoogleSheetUrl()) {
+                    syncToGoogleSheet(false);
+                } else {
+                    showToast(`Perubahan Kalendar ${currentYear} disimpan!`);
+                }
+            } catch (e) {
+                console.error("Ralat menyimpan data:", e);
+            }
+        }
+
+        // Tukar tahun aktif (2026 PDF vs 2027 Kosong)
+        function setActiveYear(year) {
+            currentYear = year;
+            document.getElementById('headerYearBadge').textContent = year;
+
+            const btn2026 = document.getElementById('btnYear2026');
+            const btn2027 = document.getElementById('btnYear2027');
+
+            if (year === 2026) {
+                btn2026.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-[#80182d] shadow-sm';
+                btn2027.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                btn2027.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-[#80182d] shadow-sm';
+                btn2026.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900';
+            }
+
+            loadState();
+            renderCalendar();
+            if (getGoogleSheetUrl()) {
+                syncFromGoogleSheet(false);
+            }
+        }
+
+        // Dapatkan kelas warna lencana acara
+        function getEventBadgeClass(type) {
+            switch (type) {
+                case 'holiday':
+                    return 'bg-rose-100 text-rose-800 border-rose-200';
+                case 'islamic':
+                    return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                case 'openday':
+                    return 'bg-sky-100 text-sky-800 border-sky-200';
+                case 'branch':
+                default:
+                    return 'bg-amber-100 text-amber-900 border-amber-200';
+            }
+        }
+
+        /**
+         * Bina 35 sel (5 minggu x 7 hari) bagi setiap bulan supaya semua 12 bulan
+         * mempunyai ketinggian kotak yang 100% sama rata seperti templat PDF.
+         * Jika tarikh melangkaui 35 petak (cth: 30/31 hb), hari hujung digabung kemas
+         * di petak terakhir baris ke-5 (sama seperti gaya templat PDF).
+         */
+        function buildFixed35GridCells(monthIdx) {
+            const firstDayJS = new Date(currentYear, monthIdx, 1).getDay(); // 0=Sun, 1=Mon...
+            const startOffset = (firstDayJS === 0) ? 6 : firstDayJS - 1;
+            const daysInMonth = new Date(currentYear, monthIdx + 1, 0).getDate();
+
+            const cells = Array.from({ length: 35 }, () => ({ type: 'empty', days: [] }));
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const pos = startOffset + d - 1;
+                if (pos < 35) {
+                    cells[pos].type = 'day';
+                    cells[pos].days.push(d);
+                } else {
+                    // Gabungkan tarikh lebihan (hari ke-30/31) ke dalam petak 7 hari sebelumnya (baris ke-5)
+                    const targetPos = pos - 7;
+                    cells[targetPos].days.push(d);
+                }
+            }
+            return { cells, startOffset, daysInMonth };
+        }
+
+        // Jana HTML untuk satu helaian bulan (sebiji susun atur templat AlFaqeh Kidz)
+        function generateMonthSheetHTML(monthIdx) {
+            const config = DEFAULT_MONTHS_CONFIG[monthIdx];
+            const currentTheme = themesData[monthIdx] || config.theme;
+            const { cells, startOffset, daysInMonth } = buildFixed35GridCells(monthIdx);
+            const trailingEmptyCount = Math.max(0, 35 - (startOffset + daysInMonth));
+
+            // Tentukan kedudukan kotak "Noted" (di awal jika ruang kosong >= 2, atau di hujung jika ada ruang kosong)
+            let notedPlaced = false;
+            const placeNotedAtStart = startOffset >= 2 && startOffset >= trailingEmptyCount;
+
+            let gridCellsHTML = '';
+            let i = 0;
+            while (i < 35) {
+                // Kotak Noted di awal baris pertama (jika ruang kosong >= 2)
+                if (!notedPlaced && placeNotedAtStart && i === 0) {
+                    const span = startOffset;
+                    gridCellsHTML += renderNotedBoxHTML(monthIdx, span, config);
+                    notedPlaced = true;
+                    i += span;
+                    continue;
+                }
+
+                // Kotak Noted di hujung baris terakhir (jika ruang kosong >= 1)
+                if (!notedPlaced && !placeNotedAtStart && i === (startOffset + daysInMonth) && trailingEmptyCount > 0) {
+                    const span = trailingEmptyCount;
+                    gridCellsHTML += renderNotedBoxHTML(monthIdx, span, config);
+                    notedPlaced = true;
+                    i += span;
+                    continue;
+                }
+
+                const cell = cells[i];
+                if (cell.type === 'empty') {
+                    gridCellsHTML += `
+                        <div class="bg-slate-50/70 border-r border-b border-slate-300 h-full p-1.5 overflow-hidden"></div>
+                    `;
+                } else {
+                    const isWeekend = (i % 7 === 5) || (i % 7 === 6);
+                    // Jika petak mempunyai 1 atau 2 tarikh (cth: 24 & 31)
+                    if (cell.days.length === 1) {
+                        const d = cell.days[0];
+                        const dateStr = `${currentYear}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                        const dayEvents = eventsData[dateStr] || [];
+                        const hasHoliday = dayEvents.some(ev => ev.type === 'holiday');
+
+                        const eventsListHTML = dayEvents.map(ev => `
+                            <div class="text-[8.5px] sm:text-[9.5px] leading-[1.15] font-semibold px-1 py-[1px] rounded border ${getEventBadgeClass(ev.type)} break-words">
+                                ${escapeHTML(ev.text)}
+                            </div>
+                        `).join('');
+
+                        gridCellsHTML += `
+                            <div onclick="openEventModal('${dateStr}')" 
+                                class="group relative bg-white hover:bg-[#fdf2f4]/60 transition-colors border-r border-b border-slate-300 h-full p-1 flex flex-col cursor-pointer overflow-hidden">
+                                <div class="flex items-center justify-between mb-0.5 shrink-0">
+                                    <span class="inline-flex items-center justify-center w-4 h-4 sm:w-5 sm:h-5 rounded-full text-[11px] sm:text-xs font-extrabold ${
+                                        hasHoliday 
+                                        ? 'bg-[#80182d] text-white shadow-sm' 
+                                        : isWeekend 
+                                            ? 'text-[#80182d] bg-[#fdf2f4]' 
+                                            : 'text-slate-800'
+                                    }">
+                                        ${d}
+                                    </span>
+                                    <span class="no-print opacity-0 group-hover:opacity-100 text-[9px] text-[#80182d] font-bold bg-[#fdf2f4] px-1 rounded-full transition-opacity">
+                                        +
+                                    </span>
+                                </div>
+                                <div class="space-y-0.5 flex-1">
+                                    ${eventsListHTML}
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        // Petak gabungan 2 tarikh (seperti templat PDF: 23 / 30 atau 24 / 31)
+                        const splitSubCells = cell.days.map((d, subIdx) => {
+                            const dateStr = `${currentYear}-${String(monthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                            const dayEvents = eventsData[dateStr] || [];
+                            const hasHoliday = dayEvents.some(ev => ev.type === 'holiday');
+                            const eventsListHTML = dayEvents.map(ev => `
+                                <div class="text-[8px] sm:text-[9px] leading-[1.1] font-semibold px-1 py-[1px] rounded border ${getEventBadgeClass(ev.type)} break-words">
+                                    ${escapeHTML(ev.text)}
+                                </div>
+                            `).join('');
+
+                            return `
+                                <div onclick="openEventModal('${dateStr}')" 
+                                    class="group/sub flex-1 flex flex-col px-1 py-0.5 hover:bg-[#fdf2f4]/60 cursor-pointer overflow-hidden ${subIdx === 0 ? 'border-b border-dashed border-slate-300' : ''}">
+                                    <div class="flex items-center justify-between shrink-0">
+                                        <span class="inline-flex items-center justify-center px-1 h-4 rounded-full text-[10px] sm:text-[11px] font-extrabold ${
+                                            hasHoliday 
+                                            ? 'bg-[#80182d] text-white shadow-sm' 
+                                            : isWeekend 
+                                                ? 'text-[#80182d] bg-[#fdf2f4]' 
+                                                : 'text-slate-800'
+                                        }">
+                                            ${d}
+                                        </span>
+                                        <span class="no-print opacity-0 group-hover/sub:opacity-100 text-[8px] text-[#80182d] font-bold bg-[#fdf2f4] px-1 rounded-full">+</span>
+                                    </div>
+                                    <div class="space-y-0.5">
+                                        ${eventsListHTML}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('');
+
+                        gridCellsHTML += `
+                            <div class="bg-white border-r border-b border-slate-300 h-full flex flex-col overflow-hidden">
+                                ${splitSubCells}
+                            </div>
+                        `;
+                    }
+                }
+                i++;
+            }
+
+            // Jika bulan itu tepat 35 sel penuh (tiada ruang kosong langsung), paparkan bar Noted di bawah jadual
+            const extraNotedFooter = !notedPlaced ? `
+                <div onclick="openNotedModal(${monthIdx})" class="mt-2 px-3 py-1.5 rounded-xl border border-dashed ${config.borderAccent} ${config.accentLight} cursor-pointer hover:opacity-90 transition-opacity shrink-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider ${config.accentText} shrink-0">Noted:</span>
+                        <div class="text-[11px] text-slate-700 truncate font-medium">${escapeHTML((notedData[monthIdx] || '').replace(/\n/g, '  |  '))}</div>
+                    </div>
+                </div>
+            ` : '';
+
+            return `
+                <section id="month-sheet-${monthIdx}" class="a4-sheet print-page-break scroll-mt-32 bg-white rounded-3xl shadow-md border border-slate-200/90 overflow-hidden">
+                    <!-- Bahagian Kepala Kalendar (Sebiji Templat AlFaqeh Kidz) -->
+                    <div class="bg-gradient-to-r ${config.headerGradient} text-white px-5 py-3 sm:px-7 sm:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 relative overflow-hidden shrink-0">
+                        <!-- Corak hiasan bulat latar belakang -->
+                        <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-white/10 pointer-events-none"></div>
+                        <div class="absolute right-24 -bottom-10 w-24 h-24 rounded-full bg-white/10 pointer-events-none"></div>
+                        <!-- Kiri: Bulan & Tema Bulanan (Klik untuk sunting tema) -->
+                        <div class="z-10">
+                            <div onclick="openThemeModal(${monthIdx})" title="Klik untuk tukar tema bulan ini" class="group/theme inline-flex items-center gap-2 bg-white/20 hover:bg-white/30 backdrop-blur-sm px-2.5 py-0.5 rounded-full text-[10px] sm:text-xs font-bold tracking-widest uppercase mb-0.5 cursor-pointer transition-colors">
+                                <span>TAHUN ${currentYear}</span>
+                                <span>•</span>
+                                <span>TEMA: ${escapeHTML(currentTheme)}</span>
+                                <i class="fa-solid fa-pen text-[9px] opacity-75 group-hover/theme:opacity-100 no-print"></i>
+                            </div>
+                            <h2 onclick="openThemeModal(${monthIdx})" title="Klik untuk tukar tema bulan ini" class="font-brand text-2xl sm:text-3xl font-bold tracking-wide drop-shadow-sm leading-none cursor-pointer">
+                                ${config.name} <span class="font-light text-white/90 text-xl sm:text-2xl hover:underline">| ${escapeHTML(currentTheme)}</span>
+                            </h2>
+                        </div>
+
+                        <!-- Kanan: Penjenamaan ALFAQEH KIDZ & Slogan -->
+                        <div class="z-10 sm:text-right flex sm:flex-col items-center sm:items-end justify-between border-t sm:border-t-0 border-white/20 pt-1.5 sm:pt-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-brand text-lg sm:text-xl font-bold tracking-wider leading-none">ALFAQEH KIDZ</span>
+                            </div>
+                            <span class="text-[9px] sm:text-[10px] font-extrabold tracking-widest uppercase bg-black/20 px-2.5 py-0.5 rounded-full mt-1">
+                                GENERASI HEBAT PINTAR SOLEH
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Jadual Kalendar 7 Hari (MON - SUN) dengan 5 baris sama tinggi -->
+                    <div class="p-3 sm:p-4 flex-1 flex flex-col min-h-0">
+                        <div class="border-t border-l border-slate-300 rounded-xl overflow-hidden shadow-sm flex-1 flex flex-col min-h-0">
+                            <!-- Header Hari -->
+                            <div class="grid grid-cols-7 bg-[#4a0d1b] text-white shrink-0">
+                                ${DAYS_HEADER.map((dayName, idx) => `
+                                    <div class="py-1.5 sm:py-2 text-center text-xs sm:text-sm font-extrabold tracking-wider border-r border-[#6b1426] ${idx >= 5 ? 'bg-[#360813] text-amber-200' : ''}">
+                                        ${dayName}
+                                    </div>
+                                `).join('')}
+                            </div>
+
+                            <!-- Sel Tarikh (5 baris seragam 100% sama tinggi) -->
+                            <div class="grid grid-cols-7 grid-rows-5 flex-1 min-h-0">
+                                ${gridCellsHTML}
+                            </div>
+                        </div>
+                        ${extraNotedFooter}
+                    </div>
+                </section>
+            `;
+        }
+
+        // Bina kotak "Noted" di dalam grid kosong kalendar
+        function renderNotedBoxHTML(monthIdx, colSpan, config) {
+            const noteText = notedData[monthIdx] || '';
+            return `
+                <div onclick="openNotedModal(${monthIdx})" 
+                    style="grid-column: span ${colSpan} / span ${colSpan};"
+                    class="${config.accentLight} hover:opacity-95 transition-all border-r border-b border-slate-300 h-full p-2 flex flex-col justify-between cursor-pointer group overflow-hidden">
+                    <div class="h-full flex flex-col">
+                        <div class="flex items-center justify-between mb-1 shrink-0">
+                            <span class="font-brand text-xs sm:text-sm font-bold uppercase tracking-wider ${config.accentText} flex items-center gap-1.5">
+                                <i class="fa-solid fa-thumbtack text-xs"></i> Noted
+                            </span>
+                            <span class="no-print text-[10px] font-semibold text-slate-400 group-hover:text-slate-700">
+                                <i class="fa-solid fa-pen"></i> Edit
+                            </span>
+                        </div>
+                        <div class="text-[10px] sm:text-[11px] text-slate-700 font-medium whitespace-pre-line leading-snug overflow-y-auto">
+                            ${escapeHTML(noteText)}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render keseluruhan paparan kalendar
+        function renderCalendar() {
+            const container = document.getElementById('calendarContainer');
+            if (viewMode === 'single') {
+                container.innerHTML = generateMonthSheetHTML(currentMonth);
+            } else {
+                container.innerHTML = DEFAULT_MONTHS_CONFIG.map(m => generateMonthSheetHTML(m.index)).join('');
+            }
+        }
+
+        // Fungsi Modal Acara Tarikh
+        function openEventModal(dateStr) {
+            selectedDateKey = dateStr;
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const monthCfg = DEFAULT_MONTHS_CONFIG[m - 1];
+            const currentTheme = themesData[m - 1] || monthCfg.theme;
+            const jsDay = new Date(y, m - 1, d).getDay();
+            const malayDayIndex = (jsDay === 0) ? 6 : jsDay - 1;
+
+            document.getElementById('modalMonthBadge').textContent = `${monthCfg.name} ${currentYear} • ${currentTheme}`;
+            document.getElementById('modalDateTitle').textContent = `${d} ${monthCfg.malayName} ${currentYear} (${DAYS_MALAY[malayDayIndex]})`;
+            document.getElementById('eventTextInput').value = '';
+
+            renderModalEventList();
+            const modal = document.getElementById('eventModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function renderModalEventList() {
+            const listContainer = document.getElementById('modalEventList');
+            const items = eventsData[selectedDateKey] || [];
+
+            if (items.length === 0) {
+                listContainer.innerHTML = `<p class="text-xs text-slate-400 italic py-2">Tiada acara direkodkan pada tarikh ini.</p>`;
+                return;
+            }
+
+            listContainer.innerHTML = items.map((ev, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-xl border ${getEventBadgeClass(ev.type)}">
+                    <span class="text-xs font-semibold">${escapeHTML(ev.text)}</span>
+                    <button onclick="deleteEvent(${idx})" title="Padam acara" class="w-6 h-6 rounded-lg bg-white/70 hover:bg-rose-500 hover:text-white text-slate-600 flex items-center justify-center transition-colors shrink-0">
+                        <i class="fa-solid fa-trash-can text-[11px]"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function handleAddEvent(e) {
+            e.preventDefault();
+            const text = document.getElementById('eventTextInput').value.trim();
+            const type = document.getElementById('eventTypeInput').value;
+            if (!text || !selectedDateKey) return;
+
+            if (!eventsData[selectedDateKey]) {
+                eventsData[selectedDateKey] = [];
+            }
+            eventsData[selectedDateKey].push({ text, type });
+            
+            saveState();
+            document.getElementById('eventTextInput').value = '';
+            renderModalEventList();
+            renderCalendar();
+        }
+
+        function deleteEvent(index) {
+            if (!selectedDateKey || !eventsData[selectedDateKey]) return;
+            eventsData[selectedDateKey].splice(index, 1);
+            if (eventsData[selectedDateKey].length === 0) {
+                delete eventsData[selectedDateKey];
+            }
+            saveState();
+            renderModalEventList();
+            renderCalendar();
+        }
+
+        // Fungsi Modal Noted
+        function openNotedModal(monthIdx) {
+            selectedNotedMonth = monthIdx;
+            const monthCfg = DEFAULT_MONTHS_CONFIG[monthIdx];
+            document.getElementById('notedModalTitle').textContent = `Noted - ${monthCfg.malayName} ${currentYear}`;
+            document.getElementById('notedTextarea').value = notedData[monthIdx] || '';
+
+            const modal = document.getElementById('notedModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function handleSaveNoted(e) {
+            e.preventDefault();
+            if (selectedNotedMonth === null) return;
+            notedData[selectedNotedMonth] = document.getElementById('notedTextarea').value;
+            saveState();
+            closeModal('notedModal');
+            renderCalendar();
+        }
+
+        // Fungsi Modal Tema Bulanan
+        function openThemeModal(monthIdx) {
+            selectedThemeMonth = monthIdx;
+            const monthCfg = DEFAULT_MONTHS_CONFIG[monthIdx];
+            document.getElementById('themeModalTitle').textContent = `Ubah Tema - ${monthCfg.malayName} ${currentYear}`;
+            document.getElementById('themeInput').value = themesData[monthIdx] || monthCfg.theme;
+
+            const modal = document.getElementById('themeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('themeInput').focus(), 50);
+        }
+
+        function handleSaveTheme(e) {
+            e.preventDefault();
+            if (selectedThemeMonth === null) return;
+            const newTheme = document.getElementById('themeInput').value.trim().toUpperCase();
+            if (!newTheme) return;
+            themesData[selectedThemeMonth] = newTheme;
+            saveState();
+            closeModal('themeModal');
+            renderCalendar();
+        }
+
+        // Fungsi Modal Reset & Tutup Modal
+        function openResetModal() {
+            document.getElementById('resetModalTitle').textContent = `Set Semula Kalendar ${currentYear}?`;
+            document.getElementById('resetModalDesc').textContent = currentYear === 2026
+                ? 'Semua suntingan manual anda bagi tahun 2026 akan dikembalikan kepada templat asal PDF.'
+                : 'Semua acara yang diisi pada tahun 2027 akan dipadam dan dikosongkan semula.';
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function confirmResetData() {
+            const keys = getStorageKeys(currentYear);
+            localStorage.removeItem(keys.events);
+            localStorage.removeItem(keys.noted);
+            localStorage.removeItem(keys.themes);
+            loadState();
+            closeModal('resetModal');
+            renderCalendar();
+            showToast(currentYear === 2026 ? "Kalendar 2026 dikembalikan ke asal!" : "Kalendar 2027 telah dikosongkan!");
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Kawalan Mod Paparan & Navigasi Bulan
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnAll = document.getElementById('btnViewAll');
+            const btnSingle = document.getElementById('btnViewSingle');
+
+            if (mode === 'all') {
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#80182d] shadow-sm';
+                btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                btnSingle.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-white text-[#80182d] shadow-sm';
+                btnAll.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+
+            renderMonthPills();
+            renderCalendar();
+        }
+
+        function selectMonth(monthIdx) {
+            currentMonth = monthIdx;
+            renderMonthPills();
+            if (viewMode === 'single') {
+                renderCalendar();
+            } else {
+                const target = document.getElementById(`month-sheet-${monthIdx}`);
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+
+        function changeMonth(delta) {
+            const nextMonth = (currentMonth + delta + 12) % 12;
+            selectMonth(nextMonth);
+        }
+
+        function renderMonthPills() {
+            const pillsContainer = document.getElementById('monthPills');
+            if (!pillsContainer) return;
+
+            pillsContainer.innerHTML = DEFAULT_MONTHS_CONFIG.map((m, idx) => {
+                const isActive = idx === currentMonth;
+                return `
+                    <button onclick="selectMonth(${idx})" 
+                        class="px-3 py-1 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
+                            isActive 
+                            ? 'bg-[#80182d] text-white shadow-sm' 
+                            : 'bg-white text-slate-600 hover:bg-[#fdf2f4] hover:text-[#80182d] border border-slate-200'
+                        }">
+                        ${m.malayName}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            if (!toast || !toastMsg) return;
+
+            toastMsg.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2500);
+        }
+
+        // Keselamatan XSS asas
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * INTEGRASI GOOGLE SHEETS (SIMPAN & TARIK DATA AUTOMATIK)
+         */
+        const GS_URL_STORAGE_KEY = 'alfaqeh_google_sheet_webapp_url';
+        const DEFAULT_GS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbz1kJTmIEgaoWDhtTl7nsoeY3W5Cqkr3s3YsnKCzrOXlH9DiqztoCz5gVo_0UZlOS_DiQ/exec';
+
+        function getGoogleSheetUrl() {
+            const saved = localStorage.getItem(GS_URL_STORAGE_KEY);
+            return saved !== null ? saved : DEFAULT_GS_WEBAPP_URL;
+        }
+
+        function updateGoogleSheetIndicator() {
+            const url = getGoogleSheetUrl();
+            const dot = document.getElementById('gsStatusDot');
+            const statusText = document.getElementById('gsConnectionStatusText');
+            if (dot) {
+                dot.className = url
+                    ? 'w-2 h-2 rounded-full bg-lime-300 animate-pulse'
+                    : 'w-2 h-2 rounded-full bg-amber-300';
+            }
+            if (statusText) {
+                statusText.textContent = url
+                    ? 'Status: Tersambung ke Google Sheet (Auto-Sync Aktif).'
+                    : 'Status: Belum disambungkan (Data disimpan dalam pelayar sahaja).';
+                statusText.className = url
+                    ? 'text-[11px] text-emerald-700 font-semibold mt-1'
+                    : 'text-[11px] text-slate-500 mt-1';
+            }
+        }
+
+        function openGoogleSheetModal() {
+            document.getElementById('gsUrlInput').value = getGoogleSheetUrl();
+            updateGoogleSheetIndicator();
+            const modal = document.getElementById('googleSheetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function handleSaveGoogleSheetUrl(e) {
+            e.preventDefault();
+            const url = document.getElementById('gsUrlInput').value.trim();
+            if (!url) return;
+            localStorage.setItem(GS_URL_STORAGE_KEY, url);
+            updateGoogleSheetIndicator();
+            showToast('URL Google Sheet berjaya disimpan!');
+            syncFromGoogleSheet(true);
+        }
+
+        function disconnectGoogleSheet() {
+            localStorage.setItem(GS_URL_STORAGE_KEY, '');
+            document.getElementById('gsUrlInput').value = '';
+            updateGoogleSheetIndicator();
+            showToast('Sambungan Google Sheet diputuskan.');
+        }
+
+        async function syncToGoogleSheet(manualNotify = false) {
+            const url = getGoogleSheetUrl();
+            if (!url) {
+                if (manualNotify) showToast('Sila masukkan URL Web App Google Sheet dahulu.');
+                return;
+            }
+            try {
+                if (manualNotify) showToast('Menghantar data ke Google Sheet...');
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        year: String(currentYear),
+                        events: eventsData,
+                        noted: notedData,
+                        themes: themesData
+                    })
+                });
+                showToast(`Diselaraskan ke Google Sheet (${currentYear})!`);
+            } catch (err) {
+                console.error('Ralat sync ke Google Sheet:', err);
+                showToast('Gagal menghantar ke Google Sheet. Semak URL.');
+            }
+        }
+
+        async function syncFromGoogleSheet(manualNotify = false) {
+            const url = getGoogleSheetUrl();
+            if (!url) {
+                if (manualNotify) showToast('Sila masukkan URL Web App Google Sheet dahulu.');
+                return;
+            }
+            try {
+                if (manualNotify) showToast('Menarik data dari Google Sheet...');
+                const res = await fetch(`${url}?year=${currentYear}&t=${Date.now()}`);
+                const json = await res.json();
+                if (json && json.status === 'ok' && json.data) {
+                    const sheetData = json.data;
+                    const hasSheetContent =
+                        (sheetData.events && Object.keys(sheetData.events).length > 0) ||
+                        (sheetData.noted && Object.values(sheetData.noted).some(v => v)) ||
+                        (sheetData.themes && Object.keys(sheetData.themes).length > 0);
+
+                    if (hasSheetContent) {
+                        if (sheetData.events) eventsData = sheetData.events;
+                        if (sheetData.noted) notedData = sheetData.noted;
+                        if (sheetData.themes) themesData = { ...themesData, ...sheetData.themes };
+
+                        const keys = getStorageKeys(currentYear);
+                        localStorage.setItem(keys.events, JSON.stringify(eventsData));
+                        localStorage.setItem(keys.noted, JSON.stringify(notedData));
+                        localStorage.setItem(keys.themes, JSON.stringify(themesData));
+                        renderCalendar();
+                        if (manualNotify) showToast(`Data ${currentYear} dimuat dari Google Sheet!`);
+                    } else if (manualNotify) {
+                        // Jika sheet masih kosong, hantar data semasa ke sheet
+                        await syncToGoogleSheet(true);
+                    }
+                }
+            } catch (err) {
+                console.error('Ralat tarik dari Google Sheet:', err);
+                if (manualNotify) showToast('Gagal menarik data. Pastikan akses Web App = Anyone.');
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const box = document.getElementById('appsScriptCodeBox');
+            box.select();
+            box.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            showToast('Kod Google Apps Script disalin!');
+        }
+
+        // Mula aplikasi serta-merta apabila halaman siap dimuat
+        function initApp() {
+            loadState();
+            updateGoogleSheetIndicator();
+            renderMonthPills();
+            renderCalendar();
+            if (getGoogleSheetUrl()) {
+                syncFromGoogleSheet(false);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
