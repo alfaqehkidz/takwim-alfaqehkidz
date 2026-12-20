@@ -36,47 +36,10 @@
         }
         /* Mod satu skrin penuh pada desktop/tablet */
         @media (min-width: 768px) {
-        let customNotes = {};
-        let monthHeaderNotes = {};
-        let customThemes = {};
-        try {
-            customNotes = JSON.parse(localStorage.getItem('takwim2027_custom_notes') || '{}');
-            monthHeaderNotes = JSON.parse(localStorage.getItem('takwim2027_month_notes') || '{}');
-            customThemes = JSON.parse(localStorage.getItem('takwim_custom_themes') || '{}');
-        } catch (e) {
-            console.warn('localStorage tidak dapat diakses:', e);
-        }
-
-        function safeSetItem(key, value) {
-            try {
-                localStorage.setItem(key, value);
-            } catch (e) {
-                console.warn('Gagal menyimpan ke localStorage:', e);
+            body.one-screen-body {
+                height: 100dvh;
+                overflow: hidden;
             }
-        }
-        let activeModalDate = null;
-        let currentView = 'kpm';
-        let currentSlideIndex = 0;
-
-        function getSelectedYear() {
-            return Number(document.getElementById('yearSelector').value) || 2027;
-        }
-
-        function getMonthTheme(year, monthIndex, defaultTheme) {
-            const key = `${year}_${monthIndex}`;
-            return customThemes[key] !== undefined ? customThemes[key] : defaultTheme;
-        }
-
-        function updateMonthTheme(year, monthIndex, value) {
-            const key = `${year}_${monthIndex}`;
-            const cleaned = value.trim().toUpperCase();
-            if (cleaned) {
-                customThemes[key] = cleaned;
-            } else {
-                delete customThemes[key];
-            }
-            safeSetItem('takwim_custom_themes', JSON.stringify(customThemes));
-        }
         }
         /* Karusel Slide Mendatar */
         .slider-track {
@@ -438,9 +401,24 @@
             2030: []
         };
 
-        let customNotes = JSON.parse(localStorage.getItem('takwim2027_custom_notes') || '{}');
-        let monthHeaderNotes = JSON.parse(localStorage.getItem('takwim2027_month_notes') || '{}');
-        let customThemes = JSON.parse(localStorage.getItem('takwim_custom_themes') || '{}');
+        let customNotes = {};
+        let monthHeaderNotes = {};
+        let customThemes = {};
+        try {
+            customNotes = JSON.parse(localStorage.getItem('takwim2027_custom_notes') || '{}');
+            monthHeaderNotes = JSON.parse(localStorage.getItem('takwim2027_month_notes') || '{}');
+            customThemes = JSON.parse(localStorage.getItem('takwim_custom_themes') || '{}');
+        } catch (e) {
+            console.warn('localStorage tidak dapat diakses:', e);
+        }
+
+        function safeSetItem(key, value) {
+            try {
+                localStorage.setItem(key, value);
+            } catch (e) {
+                console.warn('Gagal menyimpan ke localStorage:', e);
+            }
+        }
         let activeModalDate = null;
         let currentView = 'kpm';
         let currentSlideIndex = 0;
@@ -462,7 +440,7 @@
             } else {
                 delete customThemes[key];
             }
-            localStorage.setItem('takwim_custom_themes', JSON.stringify(customThemes));
+            safeSetItem('takwim_custom_themes', JSON.stringify(customThemes));
         }
 
         function escapeHtml(str) {
@@ -951,14 +929,6 @@
             if (!activeModalDate) return;
             delete customNotes[activeModalDate];
             safeSetItem('takwim2027_custom_notes', JSON.stringify(customNotes));
-            closeNoteModal();
-            renderCalendar();
-        }
-
-        function deleteCustomNote() {
-            if (!activeModalDate) return;
-            delete customNotes[activeModalDate];
-            localStorage.setItem('takwim2027_custom_notes', JSON.stringify(customNotes));
             closeNoteModal();
             renderCalendar();
         }
