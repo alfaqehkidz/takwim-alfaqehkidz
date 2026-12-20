@@ -3,284 +3,182 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Takwim Tadika Alfaqeh Kidz (2027 - 2030) - Selangor & Kuala Lumpur</title>
+    <title>Takwim Tadika Alfaqeh Kidz (2027 - 2030)</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
+        * { box-sizing: border-box; }
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f4f6f9;
-            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            background: #0b1120;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
         }
-        .month-display {
-            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
-            letter-spacing: 0.02em;
-        }
-        .calendar-grid {
-            display: grid;
-            grid-template-columns: repeat(7, minmax(0, 1fr));
-            gap: 4px;
-        }
-        .calendar-cell {
-            min-height: 30px;
-            border-radius: 8px;
-            transition: all 0.15s ease;
-        }
-        /* Tema Widget Dark Navy seperti contoh */
-        .widget-card {
-            background: linear-gradient(145deg, #0b1936 0%, #102552 55%, #173473 100%);
-            box-shadow: 0 18px 40px -15px rgba(11, 25, 54, 0.45);
-            overflow-y: auto;
-        }
-        /* Mod satu skrin penuh pada desktop/tablet */
         @media (min-width: 768px) {
-            body.one-screen-body {
+            body {
                 height: 100dvh;
                 overflow: hidden;
             }
         }
-        /* Karusel Slide Mendatar */
-        .slider-track {
+        /* Widget Dark Navy Glass */
+        .widget-card {
+            background: linear-gradient(145deg, #0f1f44 0%, #0a142d 60%, #111f42 100%);
+            border: 1px solid rgba(96, 165, 250, 0.22);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        /* Horizontal Carousel Scroll Snap */
+        .carousel-track {
             display: flex;
             overflow-x: auto;
             scroll-snap-type: x mandatory;
             scroll-behavior: smooth;
-            gap: 1.25rem;
+            -webkit-overflow-scrolling: touch;
             scrollbar-width: none;
-            -ms-overflow-style: none;
         }
-        .slider-track::-webkit-scrollbar,
-        .no-scrollbar::-webkit-scrollbar {
+        .carousel-track::-webkit-scrollbar {
             display: none;
         }
-        .no-scrollbar {
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-        .slider-slide {
+        .carousel-slide {
             flex: 0 0 100%;
             width: 100%;
             scroll-snap-align: center;
+            padding: 0.25rem;
         }
-        @media (max-width: 640px) {
-            .calendar-grid {
-                gap: 2px;
-            }
-            .calendar-cell {
-                min-height: 32px;
-                border-radius: 8px;
-            }
-        }
+        /* Print Styles */
         @media print {
-            @page {
-                size: A4 landscape;
-                margin: 8mm;
-            }
             body {
-                background-color: #ffffff !important;
-                padding: 0 !important;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
+                background: #ffffff !important;
+                color: #0f172a !important;
+                height: auto !important;
+                overflow: visible !important;
             }
-            .no-print {
-                display: none !important;
-            }
-            #calendarWrapper {
-                max-width: 100% !important;
-                padding: 0 !important;
-                margin: 0 !important;
-            }
-            #calendarContainer {
+            .no-print { display: none !important; }
+            .carousel-track {
                 display: block !important;
                 overflow: visible !important;
             }
-            .month-sheet {
-                box-shadow: none !important;
-                border: 1.5px solid #cbd5e1 !important;
-                margin: 0 !important;
-                padding: 14px !important;
+            .carousel-slide {
                 page-break-after: always;
-                break-after: page;
-                border-radius: 18px !important;
-                width: 100% !important;
+                padding: 0 !important;
+                margin-bottom: 16px;
             }
-            .month-sheet:last-child {
-                page-break-after: auto;
-                break-after: auto;
-            }
-            .calendar-cell {
-                min-height: 82px !important;
+            .widget-card {
+                background: #0f1f44 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                box-shadow: none !important;
+                border-radius: 16px !important;
             }
         }
+        /* Custom Scrollbar for inner lists */
+        .thin-scroll::-webkit-scrollbar { width: 4px; }
+        .thin-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 4px; }
+        .thin-scroll::-webkit-scrollbar-thumb { background: rgba(96,165,250,0.35); border-radius: 4px; }
     </style>
 </head>
-<body class="one-screen-body min-h-dvh flex flex-col">
+<body class="antialiased selection:bg-blue-500/30">
 
-    <!-- Bar Kawalan Atas (Padat untuk Satu Skrin) -->
-    <header class="no-print shrink-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
-        <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-            <div class="flex items-center gap-3">
-                <!-- Logo Rasmi ALFAQEH KiDZ -->
-                <div class="shrink-0 bg-white px-2 py-0.5 rounded-lg border border-slate-200/90 shadow-2xs">
-                    <svg viewBox="0 0 360 66" class="h-7 w-auto block" role="img" aria-label="ALFAQEH KiDZ - GENERASI HEBAT PINTAR SOLEH">
-                        <text x="180" y="38" text-anchor="middle" fill="#e11d24" font-family="'Plus Jakarta Sans', 'Arial Black', Impact, sans-serif" font-weight="900" font-style="italic" font-size="37" letter-spacing="0.5">ALFAQEH KiDZ</text>
-                        <text x="180" y="57" text-anchor="middle" fill="#1e293b" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-weight="700" font-size="11.5" letter-spacing="3.4">GENERASI HEBAT PINTAR SOLEH</text>
-                    </svg>
-                </div>
-                <div class="leading-tight">
-                    <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">Takwim Tadika Alfaqeh Kidz 2027</h1>
-                    <span id="headerSubtitle" class="block text-[10px] font-medium text-slate-500">Jadual Persekolahan & Cuti KPM (Lampiran B & C)</span>
-                </div>
+    <!-- BAR NAVIGASI ATAS -->
+    <header class="no-print shrink-0 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-3 sm:px-6 py-2.5">
+        <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <!-- Logo & Tajuk -->
+            <div class="flex flex-col items-center sm:items-start">
+                <svg viewBox="0 0 360 76" class="h-9 sm:h-10 w-auto" xmlns="http://www.w3.org/2000/svg" aria-label="ALFAQEH KiDZ">
+                    <text x="50%" y="44" text-anchor="middle" font-family="'Inter', Arial, sans-serif" font-weight="900" font-style="italic" font-size="44" fill="#e11d2e" letter-spacing="1">ALFAQEH KiDZ</text>
+                    <text x="50%" y="66" text-anchor="middle" font-family="'Inter', Arial, sans-serif" font-weight="700" font-size="13.5" fill="#f8fafc" letter-spacing="3.2">GENERASI HEBAT PINTAR SOLEH</text>
+                </svg>
+                <h1 class="text-xs sm:text-sm font-bold tracking-wide text-slate-300 mt-0.5">Takwim Tadika Alfaqeh Kidz</h1>
             </div>
 
-            <!-- Penapis Tahun, Halaman, Negeri & Cetak -->
-            <div class="flex flex-wrap items-center gap-1.5">
-                <!-- Pilihan Tahun -->
-                <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200/80">
-                    <label for="yearSelector" class="text-[11px] font-bold text-slate-600 pl-2 hidden sm:inline">Tahun:</label>
-                    <select id="yearSelector" class="bg-white text-slate-900 text-xs font-extrabold rounded-lg px-2 py-1 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer">
-                        <option value="2027" selected>2027</option>
-                        <option value="2028">2028 (Kosong)</option>
-                        <option value="2029">2029 (Kosong)</option>
-                        <option value="2030">2030 (Kosong)</option>
-                    </select>
-                </div>
+            <!-- Kawalan Tahun, Negeri, Tab & Cetak -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
+                <!-- Status Sync Google Sheets -->
+                <span id="syncStatus" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-slate-800/80 text-slate-300 border border-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400" id="syncDot"></span>
+                    <span id="syncText">Menyemak...</span>
+                </span>
 
-                <!-- Butang Tukar Halaman -->
-                <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-200/80">
-                    <button id="btnViewKpm" type="button" onclick="switchView('kpm')" class="px-3 py-1 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-xs transition cursor-pointer">
-                        Takwim KPM
-                    </button>
-                    <button id="btnViewKuda" type="button" onclick="switchView('kuda')" class="px-3 py-1 text-xs font-semibold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
-                        Kalendar Kuda
-                    </button>
-                </div>
+                <!-- Pilih Tahun -->
+                <select id="yearSelect" onchange="changeYear(this.value)" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                    <option value="2027" selected>2027</option>
+                    <option value="2028">2028</option>
+                    <option value="2029">2029</option>
+                    <option value="2030">2030</option>
+                </select>
 
-                <!-- Pilihan Wilayah -->
-                <div class="bg-slate-100 p-0.5 rounded-xl border border-slate-200/80">
-                    <select id="stateSelector" class="bg-white text-slate-800 text-xs font-bold rounded-lg px-2 py-1 border border-slate-200 focus:outline-none focus:ring-2 focus:ring-rose-500 cursor-pointer">
-                        <option value="SGR_KUL" selected>Selangor & KL</option>
-                        <option value="SGR">Selangor Sahaja</option>
-                        <option value="KUL">WP Kuala Lumpur</option>
-                    </select>
+                <!-- Pilih Negeri (Selangor & KL sahaja) -->
+                <select id="stateSelect" onchange="changeState(this.value)" class="bg-slate-800 text-slate-100 text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+                    <option value="BOTH" selected>Selangor & KL</option>
+                    <option value="SEL">Selangor Sahaja</option>
+                    <option value="KL">WP Kuala Lumpur</option>
+                </select>
+
+                <!-- Tab Takwim KPM vs Kalendar Kuda -->
+                <div class="inline-flex bg-slate-900 p-0.5 rounded-lg border border-slate-700">
+                    <button id="tabKpm" onclick="switchView('KPM')" class="px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow">Takwim KPM</button>
+                    <button id="tabKuda" onclick="switchView('KUDA')" class="px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white">Kalendar Kuda</button>
                 </div>
 
                 <!-- Butang Cetak -->
-                <button type="button" onclick="window.print()" class="inline-flex items-center gap-1 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow-sm transition cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                    </svg>
+                <button onclick="window.print()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow flex items-center gap-1 cursor-pointer">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
                     Cetak
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Bekas Utama Karusel Slide Mendatar (Muat 1 Skrin) -->
-    <main id="calendarWrapper" class="flex-1 min-h-0 flex flex-col justify-center max-w-5xl w-full mx-auto px-3 sm:px-5 py-2 sm:py-3">
-        <!-- Bar Navigasi Slide Bulan (Jan - Dis + Anak Panah Kiri/Kanan) -->
-        <div class="no-print shrink-0 flex items-center justify-between gap-2 mb-2 bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs">
-            <button type="button" id="btnPrevMonth" onclick="slideMonth(-1)" aria-label="Bulan Sebelum" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs font-bold transition cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                <span class="hidden sm:inline">Sebelum</span>
+    <!-- KANDUNGAN UTAMA (SATU SKRIN) -->
+    <main class="flex-1 flex flex-col justify-center max-w-5xl w-full mx-auto px-3 sm:px-6 py-2 sm:py-3 overflow-hidden">
+
+        <!-- BAR NAVIGASI BULAN (SLIDE) -->
+        <div class="no-print shrink-0 flex items-center justify-between gap-2 mb-2">
+            <button onclick="slideMonth(-1)" class="p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                <span>◀</span><span class="hidden sm:inline">Sebelum</span>
             </button>
 
-            <!-- Pil Pintasan 12 Bulan -->
-            <div id="monthPills" class="flex items-center gap-1 overflow-x-auto py-0.5 px-1 no-scrollbar">
+            <div id="monthPills" class="flex items-center gap-1 overflow-x-auto py-0.5 px-1" style="scrollbar-width: none;">
                 <!-- Dijana oleh JS -->
             </div>
 
-            <button type="button" id="btnNextMonth" onclick="slideMonth(1)" aria-label="Bulan Seterusnya" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 text-xs font-bold transition cursor-pointer">
-                <span class="hidden sm:inline">Seterusnya</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
+            <button onclick="slideMonth(1)" class="p-1.5 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1 cursor-pointer transition">
+                <span class="hidden sm:inline">Seterusnya</span><span>▶</span>
             </button>
         </div>
 
-        <!-- Notis Tahun Kosong -->
-        <div id="emptyYearNotice" class="no-print shrink-0 hidden mb-2 bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3 py-1.5 text-[11px]"></div>
-
-        <!-- Trek Slide Mendatar 12 Bulan -->
-        <div id="calendarContainer" class="slider-track flex-1 min-h-0 items-stretch">
-            <!-- Dijana secara dinamik oleh JavaScript -->
-        </div>
-
-        <!-- Petunjuk Warna Padat Di Bawah -->
-        <div class="no-print shrink-0 mt-2 flex flex-wrap items-center justify-center gap-3 sm:gap-5 text-[11px] text-slate-600">
-            <div id="legendKpm" class="flex flex-wrap items-center gap-3">
-                <span class="inline-flex items-center gap-1 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Cuti Penggal KPM
-                </span>
-                <span class="inline-flex items-center gap-1 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block"></span> Cuti Tambahan KPM
-                </span>
-                <span class="inline-flex items-center gap-1 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Mula / Akhir Sekolah
-                </span>
-            </div>
-            <div id="legendKuda" class="hidden flex-wrap items-center gap-3">
-                <span class="inline-flex items-center gap-1 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> Cuti Umum Selangor & KL
-                </span>
-                <span class="inline-flex items-center gap-1 font-semibold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Peristiwa Islam (JAKIM)
-                </span>
-            </div>
-            <span class="text-slate-400 hidden sm:inline">• Slide kiri/kanan atau guna anak panah</span>
+        <!-- CAROUSEL SLIDE 12 BULAN -->
+        <div id="calendarTrack" class="carousel-track flex-1 items-center">
+            <!-- Kad Bulan dijana oleh JS -->
         </div>
     </main>
 
-    <!-- Modal Tambah / Edit Catatan Tarikh -->
-    <div id="noteModal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <div>
-                    <h3 id="modalDateTitle" class="text-base font-extrabold text-slate-900">Tarikh</h3>
-                    <p class="text-xs text-slate-500">Tambah aktiviti / catatan program tadika</p>
-                </div>
-                <button type="button" onclick="closeNoteModal()" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-xl hover:bg-slate-200/60 cursor-pointer">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+    <!-- MODAL TAMBAH / EDIT CATATAN TARIKH -->
+    <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4 no-print">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-bold text-white" id="modalTitle">Catatan Tarikh</h3>
+                <button onclick="closeNoteModal()" class="text-slate-400 hover:text-white text-lg leading-none cursor-pointer">&times;</button>
             </div>
-            <div class="p-6 space-y-4">
-                <div>
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Info Takwim Pada Tarikh Ini</p>
-                    <div id="modalSystemEvents" class="text-xs space-y-1 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80 text-slate-700">
-                        Tiada cuti rasmi pada tarikh ini.
-                    </div>
-                </div>
-                <div>
-                    <label for="customNoteInput" class="block text-xs font-bold text-slate-700 mb-1.5">Catatan / Aktiviti Sendiri (Contoh: Orientasi, Sukaneka, Lawatan)</label>
-                    <input type="text" id="customNoteInput" placeholder="Masukkan teks ringkas..." class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-rose-500">
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                    <label class="text-xs font-bold text-slate-700">Gaya Lencana:</label>
-                    <select id="customNoteStyle" class="text-xs font-bold border border-slate-300 rounded-xl px-3 py-2 bg-white">
-                        <option value="box">Pil Berbingkai (Menonjol)</option>
-                        <option value="text">Teks Gelap Biasa</option>
-                        <option value="red">Teks Merah</option>
-                        <option value="green">Teks Hijau</option>
-                    </select>
-                </div>
-            </div>
-            <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                <button type="button" onclick="deleteCustomNote()" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-3 py-2 rounded-xl hover:bg-rose-50 cursor-pointer">
-                    Padam Catatan
-                </button>
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="closeNoteModal()" class="text-xs font-bold text-slate-600 hover:text-slate-800 px-4 py-2 rounded-xl border border-slate-300 bg-white cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="button" onclick="saveCustomNote()" class="text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 px-5 py-2 rounded-xl shadow-xs cursor-pointer">
-                        Simpan
-                    </button>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Aktiviti / Program / Catatan:</label>
+            <textarea id="customNoteInput" rows="3" placeholder="Contoh: Hari Sukan Tadika / Mesyuarat Guru..." class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-3"></textarea>
+
+            <label class="block text-xs font-medium text-slate-400 mb-1">Kategori Warna:</label>
+            <select id="customNoteStyle" class="w-full bg-slate-800 border border-slate-600 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4">
+                <option value="box">Aktiviti / Program (Biru)</option>
+                <option value="holiday">Cuti Tadika (Kuning)</option>
+                <option value="important">Penting / Islamik (Hijau)</option>
+            </select>
+
+            <div class="flex items-center justify-between gap-2">
+                <button onclick="deleteCustomNote()" class="px-3 py-2 rounded-xl bg-rose-900/60 hover:bg-rose-800 text-rose-200 text-xs font-bold border border-rose-700/60 cursor-pointer transition">Padam</button>
+                <div class="flex gap-2">
+                    <button onclick="closeNoteModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold cursor-pointer transition">Batal</button>
+                    <button onclick="saveCustomNote()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow cursor-pointer transition">Simpan</button>
                 </div>
             </div>
         </div>
@@ -288,128 +186,36 @@
 
     <script>
         // =========================================================================
-        // 1. DATA BULAN, PALET WARNA CERIA & TAKWIM (2027 - 2030)
+        // 1. KONFIGURASI GOOGLE SHEETS & PEMBANTU STORAN
         // =========================================================================
-        const MONTHS_BASE = [
-            { index: 0,  name: "JANUARI",   enName: "JANUARY",   theme: "KECERIAAN",   sidebarBg: "bg-rose-600",    badgeBg: "bg-rose-500/40",    accentText: "text-rose-600",    softBg: "bg-rose-50/60" },
-            { index: 1,  name: "FEBRUARI",  enName: "FEBRUARY",  theme: "KEBERKATAN",  sidebarBg: "bg-amber-600",   badgeBg: "bg-amber-500/40",   accentText: "text-amber-600",   softBg: "bg-amber-50/60" },
-            { index: 2,  name: "MAC",       enName: "MARCH",     theme: "KESYUKURAN",  sidebarBg: "bg-emerald-600", badgeBg: "bg-emerald-500/40", accentText: "text-emerald-600", softBg: "bg-emerald-50/60" },
-            { index: 3,  name: "APRIL",     enName: "APRIL",     theme: "DEDIKASI",    sidebarBg: "bg-sky-600",     badgeBg: "bg-sky-500/40",     accentText: "text-sky-600",     softBg: "bg-sky-50/60" },
-            { index: 4,  name: "MEI",       enName: "MAY",       theme: "PENGHARGAAN", sidebarBg: "bg-indigo-600",  badgeBg: "bg-indigo-500/40",  accentText: "text-indigo-600",  softBg: "bg-indigo-50/60" },
-            { index: 5,  name: "JUN",       enName: "JUNE",      theme: "HARMONI",     sidebarBg: "bg-teal-600",    badgeBg: "bg-teal-500/40",    accentText: "text-teal-600",    softBg: "bg-teal-50/60" },
-            { index: 6,  name: "JULAI",     enName: "JULY",      theme: "CEMERLANG",   sidebarBg: "bg-blue-600",    badgeBg: "bg-blue-500/40",    accentText: "text-blue-600",    softBg: "bg-blue-50/60" },
-            { index: 7,  name: "OGOS",      enName: "AUGUST",    theme: "PATRIOTIK",   sidebarBg: "bg-red-600",     badgeBg: "bg-red-500/40",     accentText: "text-red-600",     softBg: "bg-red-50/60" },
-            { index: 8,  name: "SEPTEMBER", enName: "SEPTEMBER", theme: "PERPADUAN",   sidebarBg: "bg-orange-600",  badgeBg: "bg-orange-500/40",  accentText: "text-orange-600",  softBg: "bg-orange-50/60" },
-            { index: 9,  name: "OKTOBER",   enName: "OCTOBER",   theme: "INOVASI",     sidebarBg: "bg-purple-600",  badgeBg: "bg-purple-500/40",  accentText: "text-purple-600",  softBg: "bg-purple-50/60" },
-            { index: 10, name: "NOVEMBER",  enName: "NOVEMBER",  theme: "KEJAYAAN",    sidebarBg: "bg-cyan-700",    badgeBg: "bg-cyan-600/40",    accentText: "text-cyan-700",    softBg: "bg-cyan-50/60" },
-            { index: 11, name: "DISEMBER",  enName: "DECEMBER",  theme: "REFLEKSI",    sidebarBg: "bg-slate-800",   badgeBg: "bg-slate-700/60",   accentText: "text-slate-800",   softBg: "bg-slate-100/70" }
-        ];
+        const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzaoJXjraK7IFtWANghFuO6kMPCz71qCCPwuyOUlKpTvavTt4o2Okk2__jVJUFLwmI0ag/exec';
 
-        const HIJRI_BY_YEAR = {
-            2027: [
-                "Rejab - Syaaban 1448H",
-                "Syaaban - Ramadan 1448H",
-                "Ramadan - Syawal 1448H",
-                "Syawal - Zulkaedah 1448H",
-                "Zulkaedah - Zulhijjah 1448H",
-                "Zulhijjah 1448H - Muharam 1449H",
-                "Muharam - Safar 1449H",
-                "Safar - Rabiulawal 1449H",
-                "Rabiulawal - Rabiulakhir 1449H",
-                "Rabiulakhir - Jamadilawal 1449H",
-                "Jamadilawal - Jamadilakhir 1449H",
-                "Jamadilakhir - Rejab 1449H"
-            ],
-            2028: [],
-            2029: [],
-            2030: []
+        const MONTH_NAMES = ['JANUARI', 'FEBRUARI', 'MAC', 'APRIL', 'MEI', 'JUN', 'JULAI', 'OGOS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DISEMBER'];
+        const MONTH_SHORT = ['JAN', 'FEB', 'MAC', 'APR', 'MEI', 'JUN', 'JUL', 'OGO', 'SEP', 'OKT', 'NOV', 'DIS'];
+        const DEFAULT_THEMES = {
+            0: 'KECERIAAN', 1: 'KEBERKATAN', 2: 'RAMADHAN', 3: 'SYAWAL',
+            4: 'KASIH SAYANG', 5: 'KECEMERLANGAN', 6: 'KEBERSAMAAN', 7: 'PATRIOTISME',
+            8: 'KREATIVITI', 9: 'KEYAKINAN', 10: 'APRESIASI', 11: 'REFLEKSI'
         };
 
-        const SCHOOL_BREAKS_BY_YEAR = {
-            2027: [
-                { start: "2027-03-06", end: "2027-03-14", label: "Cuti Penggal 1 KPM", group: "B" },
-                { start: "2027-05-22", end: "2027-06-06", label: "Cuti Pertengahan Tahun KPM", group: "B" },
-                { start: "2027-08-28", end: "2027-09-05", label: "Cuti Penggal 2 KPM", group: "B" },
-                { start: "2027-12-04", end: "2027-12-31", label: "Cuti Akhir Persekolahan 2027", group: "B" }
-            ],
-            2028: [],
-            2029: [],
-            2030: []
-        };
-
-        const EVENTS_BY_YEAR = {
-            2027: [
-                // JANUARI 2027
-                { date: "2027-01-01", title: "Tahun Baharu 2027", type: "public", states: "ALL" },
-                { date: "2027-01-04", title: "Hari Pertama Persekolahan 2027", type: "islam_school", states: "ALL", isSchoolMilestone: true },
-                { date: "2027-01-06", title: "Israk & Mikraj (27 Rejab)", type: "islam_school", states: "ALL" },
-                { date: "2027-01-22", title: "Hari Thaipusam", type: "public", states: "ALL" },
-
-                // FEBRUARI 2027
-                { date: "2027-02-01", title: "Hari Wilayah Persekutuan", type: "public", states: ["KUL"], note: "KL sahaja" },
-                { date: "2027-02-05", title: "Cuti Tambahan KPM (TBC)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-02-06", title: "Tahun Baharu Cina", type: "public", states: "ALL" },
-                { date: "2027-02-07", title: "Tahun Baharu Cina (Hari 2)", type: "public", states: "ALL" },
-                { date: "2027-02-08", title: "Cuti Ganti Tahun Baharu Cina", type: "public", states: "ALL" },
-                { date: "2027-02-08", title: "Awal Ramadan 1448H", type: "islam_school", states: "ALL" },
-                { date: "2027-02-09", title: "Cuti Tambahan KPM (TBC)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-02-10", title: "Cuti Tambahan KPM (TBC)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-02-11", title: "Cuti Tambahan KPM (TBC)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-02-12", title: "Cuti Tambahan KPM (TBC)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-02-24", title: "Hari Nuzul Al-Quran", type: "public", states: "ALL" },
-
-                // MAC 2027
-                { date: "2027-03-10", title: "Hari Raya Puasa (Aidilfitri)", type: "public", states: "ALL" },
-                { date: "2027-03-11", title: "Hari Raya Puasa (Hari 2)", type: "public", states: "ALL" },
-                { date: "2027-03-15", title: "Sekolah Dibuka (Penggal 1)", type: "islam_school", states: "ALL", isSchoolMilestone: true },
-
-                // MEI 2027
-                { date: "2027-05-01", title: "Hari Pekerja", type: "public", states: "ALL" },
-                { date: "2027-05-17", title: "Hari Raya Haji (Aidiladha)", type: "public", states: "ALL" },
-                { date: "2027-05-18", title: "Cuti Tambahan KPM (Raya Korban)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-05-19", title: "Cuti Tambahan KPM (Raya Korban)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-05-20", title: "Hari Wesak", type: "public", states: "ALL" },
-                { date: "2027-05-21", title: "Cuti Tambahan KPM (Hari Wesak)", type: "kpm_extra", states: "ALL" },
-
-                // JUN 2027
-                { date: "2027-06-06", title: "Awal Muharam (1449H)", type: "public", states: "ALL" },
-                { date: "2027-06-07", title: "Hari Keputeraan YDP Agong", type: "public", states: "ALL" },
-                { date: "2027-06-07", title: "Mula Penggal 2 Persekolahan", type: "islam_school", states: "ALL", isSchoolMilestone: true },
-                { date: "2027-06-08", title: "Cuti Ganti Awal Muharam", type: "public", states: "ALL" },
-
-                // OGOS 2027
-                { date: "2027-08-15", title: "Maulidur Rasul", type: "public", states: "ALL" },
-                { date: "2027-08-16", title: "Cuti Ganti Maulidur Rasul", type: "public", states: "ALL" },
-                { date: "2027-08-31", title: "Hari Kebangsaan", type: "public", states: "ALL" },
-
-                // SEPTEMBER 2027
-                { date: "2027-09-06", title: "Sekolah Dibuka (Penggal 2)", type: "islam_school", states: "ALL", isSchoolMilestone: true },
-                { date: "2027-09-16", title: "Hari Malaysia", type: "public", states: "ALL" },
-
-                // OKTOBER 2027
-                { date: "2027-10-27", title: "Cuti Tambahan KPM (Deepavali)", type: "kpm_extra", states: "ALL" },
-                { date: "2027-10-28", title: "Hari Deepavali", type: "public", states: "ALL" },
-                { date: "2027-10-29", title: "Cuti Tambahan KPM (Deepavali)", type: "kpm_extra", states: "ALL" },
-
-                // DISEMBER 2027
-                { date: "2027-12-03", title: "Hari Akhir Persekolahan 2027", type: "islam_school", states: "ALL", isSchoolMilestone: true },
-                { date: "2027-12-11", title: "Hari Keputeraan Sultan Selangor", type: "public", states: ["SGR"], note: "Selangor sahaja" },
-                { date: "2027-12-25", title: "Hari Krismas", type: "public", states: "ALL" }
-            ],
-            2028: [],
-            2029: [],
-            2030: []
-        };
+        let currentYear = 2027;
+        let currentState = 'BOTH'; // BOTH | SEL | KL
+        let currentView = 'KPM';   // KPM | KUDA
+        let currentMonthIndex = 0;
+        let activeModalDate = null;
+        let monthNoteSyncTimers = {};
 
         let customNotes = {};
         let monthHeaderNotes = {};
         let customThemes = {};
-        try {
-            customNotes = JSON.parse(localStorage.getItem('takwim2027_custom_notes') || '{}');
-            monthHeaderNotes = JSON.parse(localStorage.getItem('takwim2027_month_notes') || '{}');
-            customThemes = JSON.parse(localStorage.getItem('takwim_custom_themes') || '{}');
-        } catch (e) {
-            console.warn('localStorage tidak dapat diakses:', e);
+
+        function safeGetItem(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
         }
 
         function safeSetItem(key, value) {
@@ -419,17 +225,425 @@
                 console.warn('Gagal menyimpan ke localStorage:', e);
             }
         }
-        let activeModalDate = null;
-        let currentView = 'kpm';
-        let currentSlideIndex = 0;
 
-        function getSelectedYear() {
-            return Number(document.getElementById('yearSelector').value) || 2027;
+        function setSyncBadge(status, text) {
+            const dot = document.getElementById('syncDot');
+            const label = document.getElementById('syncText');
+            if (!dot || !label) return;
+            dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+                status === 'ok' ? 'bg-emerald-400' :
+                status === 'error' ? 'bg-rose-400' : 'bg-amber-400'
+            );
+            label.textContent = text;
         }
 
-        function getMonthTheme(year, monthIndex, defaultTheme) {
-            const key = `${year}_${monthIndex}`;
-            return customThemes[key] !== undefined ? customThemes[key] : defaultTheme;
+        async function loadFromGoogleSheets() {
+            setSyncBadge('loading', 'Menyegerak...');
+            try {
+                const res = await fetch(GOOGLE_SHEET_URL);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                if (!data || !data.ok) throw new Error('Respons tidak sah');
+
+                if (data.customNotes) {
+                    customNotes = data.customNotes;
+                    safeSetItem('takwim2027_custom_notes', JSON.stringify(customNotes));
+                }
+                if (data.monthHeaderNotes) {
+                    monthHeaderNotes = data.monthHeaderNotes;
+                    safeSetItem('takwim2027_month_notes', JSON.stringify(monthHeaderNotes));
+                }
+                if (data.customThemes) {
+                    customThemes = data.customThemes;
+                    safeSetItem('takwim_custom_themes', JSON.stringify(customThemes));
+                }
+                setSyncBadge('ok', 'Google Sheets Aktif');
+                renderCalendar();
+            } catch (err) {
+                console.warn('Tidak dapat menyelaraskan data dari Google Sheets:', err);
+                setSyncBadge('error', 'Mod Luar Talian');
+            }
+        }
+
+        async function postToGoogleSheets(payload) {
+            setSyncBadge('loading', 'Menyimpan...');
+            try {
+                await fetch(GOOGLE_SHEET_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                setSyncBadge('ok', 'Disimpan ke Sheets');
+            } catch (err) {
+                console.warn('Gagal menghantar data ke Google Sheets:', err);
+                setSyncBadge('error', 'Gagal Sync');
+            }
+        }
+
+        // =========================================================================
+        // 2. DATA CUTI KPM & KALENDAR KUDA (SELANGOR & WP KUALA LUMPUR)
+        // =========================================================================
+        // view: 'KPM' | 'KUDA'
+        // states: ['ALL'] | ['SEL'] | ['KL']
+        const EVENTS_BY_YEAR = {
+            2027: [
+                // --- TAKWIM KPM 2027 (KUMPULAN B: SELANGOR & KL) ---
+                { date: '2027-01-04', title: 'Hari Pertama Persekolahan Penggal 1', view: 'KPM', type: 'info', states: ['ALL'] },
+                { date: '2027-02-05', title: 'Cuti Tambahan KPM (Tahun Baharu Cina)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-09', title: 'Cuti Tambahan KPM (Tahun Baharu Cina)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-10', title: 'Cuti Tambahan KPM (Tahun Baharu Cina)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-11', title: 'Cuti Tambahan KPM (Tahun Baharu Cina)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-12', title: 'Cuti Tambahan KPM (Tahun Baharu Cina)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { range: ['2027-03-06', '2027-03-14'], title: 'Cuti Penggal 1 (9 Hari)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-05-18', title: 'Cuti Tambahan KPM (Hari Raya Korban)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-05-19', title: 'Cuti Tambahan KPM (Hari Raya Korban)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-05-21', title: 'Cuti Tambahan KPM (Hari Wesak)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { range: ['2027-05-22', '2027-06-06'], title: 'Cuti Pertengahan Tahun (16 Hari)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { range: ['2027-08-28', '2027-09-05'], title: 'Cuti Penggal 2 (9 Hari)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-10-27', title: 'Cuti Tambahan KPM (Deepavali)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { date: '2027-10-29', title: 'Cuti Tambahan KPM (Deepavali)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+                { range: ['2027-12-04', '2027-12-31'], title: 'Cuti Akhir Persekolahan 2027 (28 Hari)', view: 'KPM', type: 'holiday', states: ['ALL'] },
+
+                // --- KALENDAR KUDA / CUTI UMUM 2027 (SELANGOR & WP KL) ---
+                { date: '2027-01-01', title: 'Tahun Baharu 2027', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-01-22', title: 'Hari Thaipusam', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-01', title: 'Hari Wilayah Persekutuan (KL)', view: 'KUDA', type: 'holiday', states: ['KL'] },
+                { date: '2027-02-06', title: 'Tahun Baharu Cina', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-07', title: 'Tahun Baharu Cina (Hari Kedua)', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-08', title: 'Cuti Ganti Tahun Baharu Cina', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-02-24', title: 'Hari Nuzul Al-Quran', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-03-10', title: 'Hari Raya Puasa', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-03-11', title: 'Hari Raya Puasa (Hari Kedua)', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-05-01', title: 'Hari Pekerja', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-05-17', title: 'Hari Raya Haji', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-05-20', title: 'Hari Wesak', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-06-06', title: 'Awal Muharam (Maal Hijrah)', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-06-07', title: 'Hari Keputeraan YDP Agong', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-06-08', title: 'Cuti Ganti Awal Muharam', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-08-15', title: 'Maulidur Rasul', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-08-16', title: 'Cuti Ganti Maulidur Rasul', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-08-31', title: 'Hari Kebangsaan', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-09-16', title: 'Hari Malaysia', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-10-28', title: 'Hari Deepavali', view: 'KUDA', type: 'holiday', states: ['ALL'] },
+                { date: '2027-12-11', title: 'Hari Keputeraan Sultan Selangor', view: 'KUDA', type: 'holiday', states: ['SEL'] },
+                { date: '2027-12-25', title: 'Hari Krismas', view: 'KUDA', type: 'holiday', states: ['ALL'] }
+            ],
+            2028: [],
+            2029: [],
+            2030: []
+        };
+
+        // =========================================================================
+        // 3. FUNGSI PEMBANTU TARIKH
+        // =========================================================================
+        function toISO(y, m, d) {
+            return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        }
+
+        function getEventsForMonth(year, monthIndex) {
+            const list = EVENTS_BY_YEAR[year] || [];
+            const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+            const map = {}; // iso -> [{title, type, source}]
+            const monthSummary = [];
+
+            const matchesState = (states) => {
+                if (currentState === 'BOTH') return true;
+                return states.includes('ALL') || states.includes(currentState);
+            };
+
+            // Tapis data rasmi
+            list.forEach(ev => {
+                if (ev.view !== currentView || !matchesState(ev.states)) return;
+                if (ev.date) {
+                    const [ey, em, ed] = ev.date.split('-').map(Number);
+                    if (ey === year && em - 1 === monthIndex) {
+                        if (!map[ev.date]) map[ev.date] = [];
+                        map[ev.date].push({ title: ev.title, type: ev.type, source: 'official' });
+                        monthSummary.push({ day: ed, label: `${ed} ${MONTH_SHORT[monthIndex]}`, title: ev.title, type: ev.type, iso: ev.date });
+                    }
+                } else if (ev.range) {
+                    const start = new Date(ev.range[0] + 'T00:00:00');
+                    const end = new Date(ev.range[1] + 'T00:00:00');
+                    let firstDayInMonth = null;
+                    for (let d = 1; d <= daysInMonth; d++) {
+                        const cur = new Date(year, monthIndex, d);
+                        if (cur >= start && cur <= end) {
+                            const iso = toISO(year, monthIndex, d);
+                            if (!map[iso]) map[iso] = [];
+                            map[iso].push({ title: ev.title, type: ev.type, source: 'official' });
+                            if (firstDayInMonth === null) firstDayInMonth = d;
+                        }
+                    }
+                    if (firstDayInMonth !== null) {
+                        monthSummary.push({
+                            day: firstDayInMonth,
+                            label: `${ev.range[0].slice(8)} – ${ev.range[1].slice(8)} ${MONTH_SHORT[monthIndex]}`,
+                            title: ev.title,
+                            type: ev.type,
+                            iso: toISO(year, monthIndex, firstDayInMonth)
+                        });
+                    }
+                }
+            });
+
+            // Tambah catatan tersuai pengguna
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = toISO(year, monthIndex, d);
+                if (customNotes[iso] && customNotes[iso].text) {
+                    const cn = customNotes[iso];
+                    const t = cn.style === 'holiday' ? 'holiday' : (cn.style === 'important' ? 'important' : 'activity');
+                    if (!map[iso]) map[iso] = [];
+                    map[iso].push({ title: cn.text, type: t, source: 'custom' });
+                    monthSummary.push({ day: d, label: `${d} ${MONTH_SHORT[monthIndex]}`, title: cn.text, type: t, iso });
+                }
+            }
+
+            monthSummary.sort((a, b) => a.day - b.day);
+            return { map, monthSummary };
+        }
+
+        function getNextHolidayCountdown(year, monthIndex) {
+            const list = (EVENTS_BY_YEAR[year] || []).filter(ev => {
+                if (ev.view !== currentView || ev.type !== 'holiday') return false;
+                if (currentState !== 'BOTH' && !ev.states.includes('ALL') && !ev.states.includes(currentState)) return false;
+                return true;
+            });
+
+            const refDate = new Date(year, monthIndex, 1);
+            let nextEv = null;
+            let minDiff = Infinity;
+
+            list.forEach(ev => {
+                const dStr = ev.date || ev.range[0];
+                const dObj = new Date(dStr + 'T00:00:00');
+                const diffDays = Math.ceil((dObj - refDate) / (1000 * 60 * 60 * 24));
+                if (diffDays >= 0 && diffDays < minDiff) {
+                    minDiff = diffDays;
+                    nextEv = { title: ev.title, dateStr: dStr, days: diffDays };
+                }
+            });
+            return nextEv;
+        }
+
+        // =========================================================================
+        // 4. RENDER KALENDAR WIDGET DARK NAVY
+        // =========================================================================
+        function renderPills() {
+            const container = document.getElementById('monthPills');
+            if (!container) return;
+            container.innerHTML = MONTH_SHORT.map((m, idx) => `
+                <button onclick="goToMonth(${idx})" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition whitespace-nowrap cursor-pointer ${
+                    idx === currentMonthIndex
+                        ? 'bg-blue-600 text-white shadow'
+                        : 'bg-slate-800/70 text-slate-400 hover:text-white hover:bg-slate-700'
+                }">${m}</button>
+            `).join('');
+        }
+
+        function renderCalendar() {
+            renderPills();
+            const track = document.getElementById('calendarTrack');
+            if (!track) return;
+
+            let html = '';
+            for (let m = 0; m < 12; m++) {
+                const daysInMonth = new Date(currentYear, m + 1, 0).getDate();
+                const firstDayJS = new Date(currentYear, m, 1).getDay(); // 0=Sun..6=Sat
+                const startOffset = (firstDayJS + 6) % 7; // 0=Isnin..6=Ahad
+
+                const { map, monthSummary } = getEventsForMonth(currentYear, m);
+                const themeKey = `${currentYear}_${m}`;
+                const themeText = customThemes[themeKey] || DEFAULT_THEMES[m] || 'TEMA';
+                const monthNoteText = monthHeaderNotes[themeKey] || '';
+                const nextHol = getNextHolidayCountdown(currentYear, m);
+
+                // Kira bilangan hari cuti & aktiviti
+                let holidayCount = 0;
+                let activityCount = 0;
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const evs = map[toISO(currentYear, m, d)] || [];
+                    if (evs.some(e => e.type === 'holiday')) holidayCount++;
+                    if (evs.some(e => e.source === 'custom' || e.type === 'info')) activityCount++;
+                }
+
+                // Grid Mini-Kalendar (I S R K J S A)
+                let cellsHtml = '';
+                for (let i = 0; i < startOffset; i++) {
+                    cellsHtml += `<div class="h-8 sm:h-9"></div>`;
+                }
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const iso = toISO(currentYear, m, d);
+                    const evs = map[iso] || [];
+                    const dow = (startOffset + d - 1) % 7; // 5=Sabtu, 6=Ahad
+                    const isWeekend = dow === 5 || dow === 6;
+                    const isHoliday = evs.some(e => e.type === 'holiday');
+                    const hasCustom = evs.some(e => e.source === 'custom');
+                    const hasInfo = evs.some(e => e.type === 'info');
+
+                    let textColor = 'text-slate-200';
+                    if (isHoliday || isWeekend) textColor = 'text-amber-400 font-bold';
+                    if (hasInfo && !isHoliday) textColor = 'text-sky-300 font-bold';
+
+                    cellsHtml += `
+                        <button onclick="openNoteModal('${iso}')" title="Klik untuk tambah/edit catatan ${d} ${MONTH_NAMES[m]}"
+                            class="relative h-8 sm:h-9 w-full flex flex-col items-center justify-center rounded-lg hover:bg-blue-500/20 active:scale-95 transition cursor-pointer ${
+                                isHoliday ? 'bg-amber-400/10' : ''
+                            }">
+                            <span class="text-xs sm:text-[13px] ${textColor} leading-none">${d}</span>
+                            <span class="flex gap-0.5 mt-0.5 h-1">
+                                ${hasCustom ? '<span class="w-1 h-1 rounded-full bg-sky-400"></span>' : ''}
+                                ${isHoliday ? '<span class="w-1 h-1 rounded-full bg-amber-400"></span>' : ''}
+                            </span>
+                        </button>
+                    `;
+                }
+
+                // Senarai Aktiviti / Program (Kanan)
+                let listHtml = '';
+                if (monthSummary.length === 0) {
+                    listHtml = `<div class="text-xs text-slate-400 italic py-4">Tiada rekod cuti atau aktiviti buat masa ini. Klik mana-mana tarikh di sebelah kiri untuk menambah catatan.</div>`;
+                } else {
+                    listHtml = monthSummary.map(item => `
+                        <div onclick="openNoteModal('${item.iso}')" class="cursor-pointer group rounded-lg px-2.5 py-1.5 hover:bg-white/5 transition border-l-2 ${
+                            item.type === 'holiday' ? 'border-amber-400' :
+                            item.type === 'important' ? 'border-emerald-400' : 'border-sky-400'
+                        }">
+                            <div class="text-[10px] font-bold tracking-wider ${
+                                item.type === 'holiday' ? 'text-amber-300' :
+                                item.type === 'important' ? 'text-emerald-300' : 'text-sky-300'
+                            }">${item.label}</div>
+                            <div class="text-xs text-slate-100 font-medium leading-snug group-hover:text-white">${escapeHtml(item.title)}</div>
+                        </div>
+                    `).join('');
+                }
+
+                html += `
+                <section class="carousel-slide" data-month="${m}">
+                    <div class="widget-card rounded-3xl p-4 sm:p-6 max-w-4xl mx-auto">
+                        <!-- Header Widget -->
+                        <div class="flex items-start justify-between border-b border-blue-400/20 pb-3 mb-4">
+                            <div>
+                                <div class="text-[10px] font-bold tracking-[0.2em] text-blue-300/80 uppercase">
+                                    ${currentView === 'KPM' ? 'TAKWIM KPM' : 'KALENDAR KUDA'} • ${currentState === 'BOTH' ? 'SELANGOR & KL' : (currentState === 'SEL' ? 'SELANGOR' : 'WP KUALA LUMPUR')}
+                                </div>
+                                <div class="flex items-baseline gap-2.5 mt-0.5 flex-wrap">
+                                    <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">${MONTH_NAMES[m]} ${currentYear}</h2>
+                                    <input type="text" value="${escapeHtml(themeText)}"
+                                        onchange="updateMonthTheme(${currentYear}, ${m}, this.value)"
+                                        title="Klik untuk tukar tema bulan ini"
+                                        class="bg-blue-500/15 hover:bg-blue-500/25 focus:bg-blue-900/60 border border-blue-400/30 rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold tracking-widest text-sky-300 uppercase focus:outline-none w-36 text-center" />
+                                </div>
+                            </div>
+                            <div class="text-right hidden sm:block">
+                                <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Petunjuk</div>
+                                <div class="flex items-center justify-end gap-2 mt-1 text-[10px] text-slate-300">
+                                    <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>Aktiviti</span>
+                                    <span class="inline-flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Cuti</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Badan Widget 2 Kolum -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+                            <!-- Kiri: Mini Kalendar -->
+                            <div class="md:col-span-5">
+                                <div class="text-[10px] font-bold tracking-[0.18em] text-blue-300/70 uppercase mb-2">KALENDAR</div>
+                                <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1">
+                                    <div>I</div><div>S</div><div>R</div><div>K</div><div>J</div><div class="text-amber-400/80">S</div><div class="text-amber-400/80">A</div>
+                                </div>
+                                <div class="grid grid-cols-7 gap-y-0.5">
+                                    ${cellsHtml}
+                                </div>
+                            </div>
+
+                            <!-- Kanan: Senarai Aktiviti / Program -->
+                            <div class="md:col-span-7 flex flex-col">
+                                <div class="text-[10px] font-bold tracking-[0.18em] text-blue-300/70 uppercase mb-2">AKTIVITI / CUTI</div>
+                                <div class="thin-scroll space-y-1.5 max-h-48 sm:max-h-56 overflow-y-auto pr-1 flex-1">
+                                    ${listHtml}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bahagian Bawah Widget -->
+                        <div class="mt-4 pt-3 border-t border-blue-400/20 grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                            <div class="md:col-span-7">
+                                <div class="text-[10px] font-bold tracking-[0.18em] text-blue-300/70 uppercase mb-1">NOTA BULANAN</div>
+                                <textarea rows="2" placeholder="Tulis nota atau fokus program bulan ini..."
+                                    oninput="saveMonthHeaderNote('${themeKey}', this.value)"
+                                    class="w-full bg-white/5 hover:bg-white/10 focus:bg-slate-900/70 border border-blue-400/20 rounded-xl px-3 py-1.5 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-400 resize-none">${escapeHtml(monthNoteText)}</textarea>
+                            </div>
+                            <div class="md:col-span-5 grid grid-cols-2 gap-3">
+                                <div class="bg-white/5 rounded-xl px-3 py-2 border border-white/5">
+                                    <div class="text-[9px] font-bold tracking-widest text-blue-300/80 uppercase">CUTI SETERUSNYA</div>
+                                    <div class="text-sm font-extrabold text-amber-300 mt-0.5">${nextHol ? (nextHol.days === 0 ? 'Hari ini' : nextHol.days + ' hari lagi') : 'Tiada data'}</div>
+                                    <div class="text-[10px] text-slate-400 truncate">${nextHol ? escapeHtml(nextHol.title) : '-'}</div>
+                                </div>
+                                <div class="bg-white/5 rounded-xl px-3 py-2 border border-white/5">
+                                    <div class="text-[9px] font-bold tracking-widest text-blue-300/80 uppercase">RINGKASAN</div>
+                                    <div class="text-sm font-extrabold text-sky-300 mt-0.5">${holidayCount} cuti • ${activityCount} akt.</div>
+                                    <div class="text-[10px] text-slate-400">${MONTH_SHORT[m]} ${currentYear}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                `;
+            }
+
+            track.innerHTML = html;
+            goToMonth(currentMonthIndex, false);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // =========================================================================
+        // 5. KAWALAN NAVIGASI, MODAL & PENYELARASAN
+        // =========================================================================
+        function goToMonth(idx, smooth = true) {
+            currentMonthIndex = Math.max(0, Math.min(11, idx));
+            const track = document.getElementById('calendarTrack');
+            if (track) {
+                track.scrollTo({
+                    left: currentMonthIndex * track.clientWidth,
+                    behavior: smooth ? 'smooth' : 'auto'
+                });
+            }
+            renderPills();
+        }
+
+        function slideMonth(delta) {
+            goToMonth(currentMonthIndex + delta, true);
+        }
+
+        function changeYear(val) {
+            currentYear = Number(val);
+            renderCalendar();
+        }
+
+        function changeState(val) {
+            currentState = val;
+            renderCalendar();
+        }
+
+        function switchView(view) {
+            currentView = view;
+            const kpmBtn = document.getElementById('tabKpm');
+            const kudaBtn = document.getElementById('tabKuda');
+            if (view === 'KPM') {
+                kpmBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-blue-600 text-white shadow cursor-pointer';
+                kudaBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white cursor-pointer';
+            } else {
+                kudaBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition bg-amber-500 text-slate-950 shadow cursor-pointer';
+                kpmBtn.className = 'px-2.5 py-1 rounded-md text-xs font-bold transition text-slate-300 hover:text-white cursor-pointer';
+            }
+            renderCalendar();
         }
 
         function updateMonthTheme(year, monthIndex, value) {
@@ -441,429 +655,9 @@
                 delete customThemes[key];
             }
             safeSetItem('takwim_custom_themes', JSON.stringify(customThemes));
+            postToGoogleSheets({ action: 'saveTheme', themeKey: key, theme: cleaned });
         }
 
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function switchView(view) {
-            currentView = view;
-            const btnKpm = document.getElementById('btnViewKpm');
-            const btnKuda = document.getElementById('btnViewKuda');
-            const legendKpm = document.getElementById('legendKpm');
-            const legendKuda = document.getElementById('legendKuda');
-
-            if (view === 'kpm') {
-                btnKpm.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-rose-600 text-white shadow-xs transition cursor-pointer';
-                btnKuda.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer';
-                legendKpm.classList.remove('hidden');
-                legendKpm.classList.add('flex');
-                legendKuda.classList.add('hidden');
-                legendKuda.classList.remove('flex');
-            } else {
-                btnKuda.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-rose-600 text-white shadow-xs transition cursor-pointer';
-                btnKpm.className = 'px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-xl text-slate-600 hover:text-slate-900 transition cursor-pointer';
-                legendKuda.classList.remove('hidden');
-                legendKuda.classList.add('flex');
-                legendKpm.classList.add('hidden');
-                legendKpm.classList.remove('flex');
-            }
-            renderCalendar();
-        }
-
-        function updateHeaderTitles() {
-            const year = getSelectedYear();
-            const titleEl = document.getElementById('headerTitle');
-            const subEl = document.getElementById('headerSubtitle');
-            document.title = `Takwim Tadika Alfaqeh Kidz ${year} - Selangor & Kuala Lumpur`;
-
-            if (currentView === 'kpm') {
-                titleEl.textContent = `Takwim Tadika Alfaqeh Kidz ${year}`;
-                subEl.textContent = year === 2027
-                    ? 'Jadual Persekolahan & Cuti KPM (Lampiran B & C)'
-                    : `Templat Kosong Takwim KPM Tahun ${year}`;
-            } else {
-                titleEl.textContent = `Kalendar Kuda ${year} — Tadika Alfaqeh Kidz`;
-                subEl.textContent = year === 2027
-                    ? 'Cuti Umum Persekutuan/Negeri & Peristiwa Islam'
-                    : `Templat Kosong Kalendar Kuda Tahun ${year}`;
-            }
-        }
-
-        function formatDateISO(year, monthIndex, day) {
-            const m = String(monthIndex + 1).padStart(2, '0');
-            const d = String(day).padStart(2, '0');
-            return `${year}-${m}-${d}`;
-        }
-
-        function getDaysInMonth(year, monthIndex) {
-            return new Date(year, monthIndex + 1, 0).getDate();
-        }
-
-        function isEventApplicableToState(ev, selectedState) {
-            if (!ev.states || ev.states === 'ALL') return true;
-            if (selectedState === 'SGR_KUL') return ev.states.includes('SGR') || ev.states.includes('KUL');
-            return ev.states.includes(selectedState);
-        }
-
-        function getEventsForDate(isoDate, selectedState, year) {
-            const yearEvents = EVENTS_BY_YEAR[year] || [];
-            return yearEvents.filter(ev => {
-                if (ev.date !== isoDate) return false;
-                if (!isEventApplicableToState(ev, selectedState)) return false;
-
-                if (currentView === 'kpm') {
-                    return ev.type === 'kpm_extra' || ev.isSchoolMilestone === true;
-                } else {
-                    return ev.type === 'public' || (ev.type === 'islam_school' && !ev.isSchoolMilestone);
-                }
-            });
-        }
-
-        function getSchoolBreakForDate(isoDate, year) {
-            if (currentView !== 'kpm') return null;
-            const breaks = SCHOOL_BREAKS_BY_YEAR[year] || [];
-            for (const br of breaks) {
-                if (isoDate >= br.start && isoDate <= br.end) {
-                    return br;
-                }
-            }
-            return null;
-        }
-
-        // =========================================================================
-        // 2. PENJANAAN KONSEP PLANNER AKADEMIK SPLIT-LAYOUT (SLIDE MENDATAR)
-        // =========================================================================
-        function renderMonthPills() {
-            const pillsContainer = document.getElementById('monthPills');
-            if (!pillsContainer) return;
-            pillsContainer.innerHTML = MONTHS_BASE.map((m, idx) => {
-                const isActive = idx === currentSlideIndex;
-                const cls = isActive
-                    ? 'bg-rose-600 text-white shadow-xs font-extrabold'
-                    : 'bg-slate-100/80 hover:bg-slate-200/80 text-slate-600 font-bold';
-                return `
-                    <button type="button" onclick="goToMonthSlide(${idx})" class="px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs tracking-wide transition shrink-0 cursor-pointer ${cls}">
-                        ${m.name.slice(0, 3)}
-                    </button>
-                `;
-            }).join('');
-
-            const btnPrev = document.getElementById('btnPrevMonth');
-            const btnNext = document.getElementById('btnNextMonth');
-            if (btnPrev) btnPrev.disabled = currentSlideIndex === 0;
-            if (btnNext) btnNext.disabled = currentSlideIndex === 11;
-        }
-
-        function goToMonthSlide(index, instant = false) {
-            const clamped = Math.max(0, Math.min(11, index));
-            currentSlideIndex = clamped;
-            renderMonthPills();
-
-            const container = document.getElementById('calendarContainer');
-            const targetSlide = container.children[clamped];
-            if (targetSlide) {
-                targetSlide.scrollIntoView({
-                    behavior: instant ? 'auto' : 'smooth',
-                    block: 'nearest',
-                    inline: 'center'
-                });
-            }
-        }
-
-        function slideMonth(delta) {
-            goToMonthSlide(currentSlideIndex + delta);
-        }
-
-        function renderCalendar() {
-            const container = document.getElementById('calendarContainer');
-            const emptyNotice = document.getElementById('emptyYearNotice');
-            const selectedYear = getSelectedYear();
-            const selectedState = document.getElementById('stateSelector').value;
-
-            updateHeaderTitles();
-            renderMonthPills();
-
-            const stateLabelMap = {
-                'SGR_KUL': 'Selangor & WP Kuala Lumpur',
-                'SGR': 'Negeri Selangor',
-                'KUL': 'WP Kuala Lumpur'
-            };
-            const stateLabel = stateLabelMap[selectedState] || 'Selangor & WP Kuala Lumpur';
-
-            container.innerHTML = '';
-
-            if (selectedYear > 2027) {
-                emptyNotice.classList.remove('hidden');
-                emptyNotice.innerHTML = `
-                    <span class="font-bold">Mod Templat Kosong Tahun ${selectedYear}:</span>
-                    <span>Data rasmi cuti sekolah KPM & cuti umum tahun ${selectedYear} belum diisi. Seret ke tepi untuk melihat bulan dan klik mana-mana kad untuk menambah catatan.</span>
-                `;
-            } else {
-                emptyNotice.classList.add('hidden');
-                emptyNotice.innerHTML = '';
-            }
-
-            MONTHS_BASE.forEach(month => {
-                const daysInMonth = getDaysInMonth(selectedYear, month.index);
-                const hijriText = (HIJRI_BY_YEAR[selectedYear] && HIJRI_BY_YEAR[selectedYear][month.index]) || '';
-                const firstDayJS = new Date(selectedYear, month.index, 1).getDay();
-                const startOffset = (firstDayJS + 6) % 7;
-                const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
-                const trailingEmptyCount = totalCells - (startOffset + daysInMonth);
-
-                const activeTheme = getMonthTheme(selectedYear, month.index, month.theme);
-                const monthNoteKey = `${selectedYear}-${month.index}`;
-                const savedMonthNote = monthHeaderNotes[monthNoteKey] || '';
-
-                // Kumpul sorotan cuti / peristiwa bagi bulan ini untuk panel sisi kiri
-                const monthHighlights = [];
-                const seenLabels = new Set();
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const iso = formatDateISO(selectedYear, month.index, d);
-                    const brk = getSchoolBreakForDate(iso, selectedYear);
-                    if (brk && !seenLabels.has(brk.label)) {
-                        seenLabels.add(brk.label);
-                        monthHighlights.push({ day: d, title: brk.label, kind: 'break' });
-                    }
-                    const dayEvs = getEventsForDate(iso, selectedState, selectedYear);
-                    dayEvs.forEach(ev => {
-                        const extra = (ev.note && selectedState === 'SGR_KUL') ? ` (${ev.note})` : '';
-                        const fullTitle = ev.title + extra;
-                        monthHighlights.push({ day: d, title: fullTitle, kind: ev.type });
-                    });
-                }
-
-                // Bina sel mini-kalendar 7 hari (I S R K J S A) seperti widget PocketTeacher
-                let cellsHtml = '';
-
-                // Kotak kosong awal bulan
-                for (let i = 0; i < startOffset; i++) {
-                    cellsHtml += `<div class="calendar-cell"></div>`;
-                }
-
-                // Kira statistik cuti & aktiviti bulan ini
-                let totalCutisInMonth = 0;
-                let totalAktivitInMonth = 0;
-
-                // Kotak tarikh 1 hingga akhir bulan
-                for (let day = 1; day <= daysInMonth; day++) {
-                    const isoDate = formatDateISO(selectedYear, month.index, day);
-                    const dayOfWeek = (startOffset + day - 1) % 7; // 0=Isnin ... 5=Sabtu, 6=Ahad
-                    const isWeekend = dayOfWeek === 5 || dayOfWeek === 6;
-
-                    const schoolBreak = getSchoolBreakForDate(isoDate, selectedYear);
-                    const dayEvents = getEventsForDate(isoDate, selectedState, selectedYear);
-                    const userNote = customNotes[isoDate];
-                    const hasPublicHoliday = dayEvents.some(e => e.type === 'public');
-                    const hasKpmExtra = dayEvents.some(e => e.type === 'kpm_extra');
-                    const hasSchoolEvent = dayEvents.some(e => e.type === 'islam_school');
-
-                    const isHoliday = Boolean(schoolBreak || hasPublicHoliday || hasKpmExtra);
-                    const hasActivity = Boolean((userNote && userNote.text) || hasSchoolEvent);
-
-                    if (isHoliday) totalCutisInMonth++;
-                    if (hasActivity) totalAktivitInMonth++;
-
-                    // Gaya angka seperti widget (kuning = cuti, putih = hari biasa)
-                    let textCls = 'text-slate-100';
-                    let cellBg = 'hover:bg-white/10';
-                    if (isHoliday || isWeekend) {
-                        textCls = 'text-amber-300';
-                    }
-                    if (hasActivity && !isHoliday) {
-                        cellBg = 'bg-sky-400/20 border border-sky-300/35 hover:bg-sky-400/30';
-                    }
-                    if (schoolBreak) {
-                        cellBg = 'bg-amber-400/15 hover:bg-amber-400/25';
-                    }
-
-                    // Titik kecil biru/kuning di bawah tarikh
-                    const dotHtml = hasActivity
-                        ? `<span class="w-1 h-1 rounded-full bg-sky-400 block mx-auto mt-0.5"></span>`
-                        : (hasPublicHoliday || hasKpmExtra)
-                            ? `<span class="w-1 h-1 rounded-full bg-amber-300 block mx-auto mt-0.5"></span>`
-                            : `<span class="w-1 h-1 block mx-auto mt-0.5 opacity-0"></span>`;
-
-                    cellsHtml += `
-                        <button type="button"
-                             onclick="openNoteModal('${isoDate}', ${day}, '${month.name}', ${selectedYear})"
-                             title="Klik untuk tambah/lihat catatan ${day} ${month.name}"
-                             class="calendar-cell ${cellBg} flex flex-col items-center justify-center cursor-pointer select-none">
-                            <span class="text-xs sm:text-sm font-bold ${textCls} leading-none">${day}</span>
-                            ${dotHtml}
-                        </button>
-                    `;
-                }
-
-                // Kotak kosong hujung bulan
-                for (let i = 0; i < trailingEmptyCount; i++) {
-                    cellsHtml += `<div class="calendar-cell"></div>`;
-                }
-
-                // Gabung aktiviti pengguna ke dalam senarai kanan widget
-                const rightListItems = [];
-                monthHighlights.forEach(item => {
-                    rightListItems.push({
-                        day: item.day,
-                        title: item.title,
-                        isUser: false,
-                        isBreak: item.kind === 'break' || item.kind === 'public' || item.kind === 'kpm_extra'
-                    });
-                });
-                for (let d = 1; d <= daysInMonth; d++) {
-                    const iso = formatDateISO(selectedYear, month.index, d);
-                    if (customNotes[iso] && customNotes[iso].text) {
-                        rightListItems.push({
-                            day: d,
-                            title: customNotes[iso].text,
-                            isUser: true,
-                            isBreak: false
-                        });
-                    }
-                }
-                rightListItems.sort((a, b) => a.day - b.day);
-
-                const highlightsListHtml = rightListItems.length > 0
-                    ? rightListItems.map(item => `
-                        <div class="pb-2.5 border-b border-white/10 last:border-b-0 last:pb-0">
-                            <p class="text-[11px] font-bold ${item.isUser ? 'text-sky-300' : item.isBreak ? 'text-amber-300' : 'text-emerald-300'} tracking-wide">
-                                ${item.day} ${month.name.slice(0, 3)} ${item.isUser ? '• Catatan' : item.isBreak ? '• Cuti' : '• Program'}
-                            </p>
-                            <p class="text-xs sm:text-sm font-semibold text-white/95 leading-snug mt-0.5">
-                                ${escapeHtml(item.title)}
-                            </p>
-                        </div>
-                    `).join('')
-                    : `<p class="text-xs text-slate-300/75 italic">Tiada cuti atau aktiviti direkodkan. Klik mana-mana tarikh di sebelah kiri untuk tambah.</p>`;
-
-                // Kira teks kiraan cuti seterusnya
-                const nextHolidayObj = rightListItems.find(it => it.isBreak);
-                const nextHolidayLabel = nextHolidayObj ? `${nextHolidayObj.day} ${month.name.slice(0, 3)}` : 'Tiada';
-                const nextHolidayDesc = nextHolidayObj ? nextHolidayObj.title : 'Tiada cuti bulan ini';
-                // Bina helaian Widget Dark Navy seperti PocketTeacher (Padat 1 Skrin)
-                const sheet = document.createElement('section');
-                sheet.className = 'slider-slide month-sheet widget-card text-white rounded-[24px] p-4 sm:p-5 border border-white/15 w-full flex flex-col justify-between';
-
-                const badgeMode = currentView === 'kpm' ? 'TAKWIM KPM' : 'KALENDAR KUDA';
-
-                sheet.innerHTML = `
-                    <!-- BAR ATAS WIDGET -->
-                    <div class="flex items-start justify-between gap-3 mb-3">
-                        <div>
-                            <p class="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-amber-300/95">
-                                ${badgeMode} & AKTIVITI
-                            </p>
-                            <div class="flex items-center gap-1.5 mt-0.5">
-                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/60">TEMA:</span>
-                                <span contenteditable="true"
-                                      spellcheck="false"
-                                      title="Klik untuk menukar tema bulan ini"
-                                      onblur="updateMonthTheme(${selectedYear}, ${month.index}, this.innerText)"
-                                      onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}"
-                                      class="text-[11px] font-extrabold tracking-widest uppercase text-sky-200 hover:text-white focus:bg-white focus:text-slate-900 rounded-md px-1 py-0.5 outline-none transition cursor-text">${escapeHtml(activeTheme)}</span>
-                            </div>
-                        </div>
-                        <div class="text-right">
-                            <p class="text-sm sm:text-base font-extrabold text-white tracking-tight leading-none">
-                                ${month.name} ${selectedYear}
-                            </p>
-                            ${hijriText ? `<p class="text-[10px] font-medium text-sky-200/80 mt-0.5">${escapeHtml(hijriText)}</p>` : ''}
-                        </div>
-                    </div>
-
-                    <!-- BAHAGIAN TENGAH: 2 KOLUM (KALENDAR + AKTIVITI) -->
-                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start flex-1 min-h-0">
-                        <!-- KIRI: KALENDAR -->
-                        <div class="md:col-span-6">
-                            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300 mb-1.5">
-                                KALENDAR
-                            </p>
-
-                            <!-- Pengepala Hari (I S R K J S A) -->
-                            <div class="calendar-grid mb-1">
-                                <div class="text-center text-[10px] font-bold text-slate-300/90 py-0.5">I</div>
-                                <div class="text-center text-[10px] font-bold text-slate-300/90 py-0.5">S</div>
-                                <div class="text-center text-[10px] font-bold text-slate-300/90 py-0.5">R</div>
-                                <div class="text-center text-[10px] font-bold text-slate-300/90 py-0.5">K</div>
-                                <div class="text-center text-[10px] font-bold text-slate-300/90 py-0.5">J</div>
-                                <div class="text-center text-[10px] font-bold text-amber-300/90 py-0.5">S</div>
-                                <div class="text-center text-[10px] font-bold text-amber-300/90 py-0.5">A</div>
-                            </div>
-
-                            <!-- Grid Tarikh -->
-                            <div class="calendar-grid">
-                                ${cellsHtml}
-                            </div>
-
-                            <!-- Petunjuk Mini Bawah Kalendar -->
-                            <div class="mt-2 flex flex-wrap items-center gap-3 text-[10px] font-medium text-slate-300/85">
-                                <span class="inline-flex items-center gap-1">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Aktiviti
-                                </span>
-                                <span class="inline-flex items-center gap-1">
-                                    <span class="text-amber-300 font-bold">Kuning:</span> Cuti
-                                </span>
-                            </div>
-                        </div>
-
-                        <!-- KANAN: AKTIVITI / PROGRAM -->
-                        <div class="md:col-span-6 md:border-l md:border-white/10 md:pl-5 flex flex-col min-h-0">
-                            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300 mb-2">
-                                AKTIVITI / PROGRAM
-                            </p>
-                            <div class="space-y-2 max-h-44 sm:max-h-52 overflow-y-auto pr-1 no-scrollbar">
-                                ${highlightsListHtml}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- GARIS PEMISAH & JADUAL / NOTA BULANAN -->
-                    <div class="mt-3 pt-2.5 border-t border-white/15">
-                        <p class="text-[10px] font-bold uppercase tracking-[0.12em] text-amber-300 mb-1">
-                            NOTED BULANAN - ${month.name}
-                        </p>
-                        <input type="text"
-                               value="${escapeHtml(savedMonthNote)}"
-                               placeholder="Tulis catatan atau fokus program bulan ini..."
-                               oninput="saveMonthHeaderNote('${monthNoteKey}', this.value)"
-                               class="w-full text-xs text-white/95 bg-white/5 hover:bg-white/10 focus:bg-white/15 rounded-xl px-3 py-1.5 outline-none placeholder:text-slate-300/50 border border-white/10 font-medium">
-                    </div>
-
-                    <!-- PENGAKI WIDGET: RINGKASAN CUTI & AKTIVITI -->
-                    <div class="mt-2.5 pt-2.5 border-t border-white/10 grid grid-cols-2 gap-4">
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300">CUTI TERDEKAT</p>
-                            <p class="text-sm sm:text-base font-extrabold text-white leading-tight">${nextHolidayLabel}</p>
-                            <p class="text-[10px] text-slate-300/80 truncate">${escapeHtml(nextHolidayDesc)}</p>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-sky-300">JUMLAH REKOD</p>
-                            <p class="text-sm sm:text-base font-extrabold text-white leading-tight">${totalCutisInMonth} cuti • ${totalAktivitInMonth} aktiviti</p>
-                            <p class="text-[10px] text-slate-300/80 truncate">${escapeHtml(stateLabel)}</p>
-                        </div>
-                    </div>
-                `;
-
-                container.appendChild(sheet);
-            });
-
-            // Kekalkan kedudukan slide semasa selepas render semula
-            requestAnimationFrame(() => {
-                goToMonthSlide(currentSlideIndex, true);
-            });
-        }
-
-        // =========================================================================
-        // 3. FUNGSI INTERAKTIF TEMA, CATATAN BULANAN & TARIKH
-        // =========================================================================
         function saveMonthHeaderNote(key, text) {
             if (text.trim()) {
                 monthHeaderNotes[key] = text;
@@ -871,36 +665,22 @@
                 delete monthHeaderNotes[key];
             }
             safeSetItem('takwim2027_month_notes', JSON.stringify(monthHeaderNotes));
+            clearTimeout(monthNoteSyncTimers[key]);
+            monthNoteSyncTimers[key] = setTimeout(() => {
+                postToGoogleSheets({ action: 'saveMonthNote', monthKey: key, text });
+            }, 600);
         }
 
-        function openNoteModal(isoDate, day, monthName, year) {
-            activeModalDate = isoDate;
-            const selectedState = document.getElementById('stateSelector').value;
-            document.getElementById('modalDateTitle').textContent = `${day} ${monthName} ${year}`;
-
-            const sysBox = document.getElementById('modalSystemEvents');
-            const brk = getSchoolBreakForDate(isoDate, year);
-            const evs = getEventsForDate(isoDate, selectedState, year);
-
-            let infoList = [];
-            if (brk) infoList.push(`<div class="font-bold text-amber-800">• ${escapeHtml(brk.label)}</div>`);
-            evs.forEach(ev => {
-                const extra = (ev.note && selectedState === 'SGR_KUL') ? ` (${ev.note})` : '';
-                infoList.push(`<div class="font-semibold">• ${escapeHtml(ev.title + extra)}</div>`);
-            });
-
-            sysBox.innerHTML = infoList.length > 0
-                ? infoList.join('')
-                : '<span class="text-slate-500">Tiada cuti rasmi dalam paparan ini.</span>';
-
-            const existing = customNotes[isoDate];
-            document.getElementById('customNoteInput').value = existing ? existing.text : '';
-            document.getElementById('customNoteStyle').value = existing ? existing.style : 'box';
-
+        function openNoteModal(iso) {
+            activeModalDate = iso;
+            const [y, m, d] = iso.split('-').map(Number);
+            document.getElementById('modalTitle').textContent = `Catatan: ${d} ${MONTH_NAMES[m - 1]} ${y}`;
+            const existing = customNotes[iso] || { text: '', style: 'box' };
+            document.getElementById('customNoteInput').value = existing.text || '';
+            document.getElementById('customNoteStyle').value = existing.style || 'box';
             const modal = document.getElementById('noteModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-            setTimeout(() => document.getElementById('customNoteInput').focus(), 50);
         }
 
         function closeNoteModal() {
@@ -914,11 +694,14 @@
             if (!activeModalDate) return;
             const text = document.getElementById('customNoteInput').value.trim();
             const style = document.getElementById('customNoteStyle').value;
+            const targetDate = activeModalDate;
 
             if (text) {
-                customNotes[activeModalDate] = { text, style };
+                customNotes[targetDate] = { text, style };
+                postToGoogleSheets({ action: 'saveNote', dateIso: targetDate, text, style });
             } else {
-                delete customNotes[activeModalDate];
+                delete customNotes[targetDate];
+                postToGoogleSheets({ action: 'deleteNote', dateIso: targetDate });
             }
             safeSetItem('takwim2027_custom_notes', JSON.stringify(customNotes));
             closeNoteModal();
@@ -927,52 +710,45 @@
 
         function deleteCustomNote() {
             if (!activeModalDate) return;
-            delete customNotes[activeModalDate];
+            const targetDate = activeModalDate;
+            delete customNotes[targetDate];
             safeSetItem('takwim2027_custom_notes', JSON.stringify(customNotes));
+            postToGoogleSheets({ action: 'deleteNote', dateIso: targetDate });
             closeNoteModal();
             renderCalendar();
         }
 
-        document.getElementById('yearSelector').addEventListener('change', renderCalendar);
-        document.getElementById('stateSelector').addEventListener('change', renderCalendar);
-
-        // Kemas kini pil bulan aktif apabila pengguna swipe/slide trek kalendar
-        let scrollTimeout = null;
-        document.getElementById('calendarContainer').addEventListener('scroll', function () {
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                const container = document.getElementById('calendarContainer');
-                if (!container || container.clientWidth === 0) return;
-                const newIdx = Math.round(container.scrollLeft / container.clientWidth);
-                if (newIdx !== currentSlideIndex && newIdx >= 0 && newIdx <= 11) {
-                    currentSlideIndex = newIdx;
-                    renderMonthPills();
+        // Kesan leretan (swipe) pada carousel supaya pil bulan sentiasa selari
+        let scrollDebounce = null;
+        document.getElementById('calendarTrack').addEventListener('scroll', (e) => {
+            clearTimeout(scrollDebounce);
+            scrollDebounce = setTimeout(() => {
+                const track = e.target;
+                if (track.clientWidth > 0) {
+                    const idx = Math.round(track.scrollLeft / track.clientWidth);
+                    if (idx !== currentMonthIndex && idx >= 0 && idx <= 11) {
+                        currentMonthIndex = idx;
+                        renderPills();
+                    }
                 }
-            }, 60);
+            }, 80);
         });
 
-        // Sokongan kekunci anak panah kiri/kanan pada papan kekunci
-        document.addEventListener('keydown', function (e) {
-            const modal = document.getElementById('noteModal');
-            const isModalOpen = !modal.classList.contains('hidden');
-            const activeTag = document.activeElement ? document.activeElement.tagName : '';
-            if (isModalOpen || activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
-
-            if (e.key === 'ArrowLeft') {
-                slideMonth(-1);
-            } else if (e.key === 'ArrowRight') {
-                slideMonth(1);
-            }
+        // Sokongan kekunci anak panah kiri/kanan
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight') slideMonth(1);
+            if (e.key === 'ArrowLeft') slideMonth(-1);
         });
 
-        document.getElementById('customNoteInput').addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                saveCustomNote();
-            }
+        // Muat data tempatan dahulu, kemudian segerak dari Google Sheets
+        window.addEventListener('DOMContentLoaded', () => {
+            customNotes = safeGetItem('takwim2027_custom_notes', {});
+            monthHeaderNotes = safeGetItem('takwim2027_month_notes', {});
+            customThemes = safeGetItem('takwim_custom_themes', {});
+            renderCalendar();
+            loadFromGoogleSheets();
         });
-
-        window.addEventListener('DOMContentLoaded', renderCalendar);
     </script>
 </body>
 </html>
